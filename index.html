@@ -1,0 +1,4717 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TheoVêt - Gestion de Commerce</title>
+  
+  <!-- PWA Meta Tags -->
+  <meta name="application-name" content="TheoVêt">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="TheoVêt">
+  <meta name="description" content="Solution complète de gestion de commerce de vêtements">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="msapplication-TileColor" content="#3498db">
+  <meta name="msapplication-tap-highlight" content="no">
+  <meta name="theme-color" content="#3498db">
+
+  <!-- Apple Touch Icons -->
+  <link rel="apple-touch-icon" href="icons/icon-152x152.png">
+  <link rel="apple-touch-icon" sizes="152x152" href="icons/icon-152x152.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180x180.png">
+  <link rel="apple-touch-icon" sizes="167x167" href="icons/icon-167x167.png">
+
+  <!-- Manifest -->
+  <link rel="manifest" href="manifest.json">
+
+  <!-- Styles et Bibliothèques -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-storage.js"></script>
+
+  <style>
+    :root {
+      --primary: #3498db;
+      --primary-dark: #2980b9;
+      --primary-light: #ebf5fb;
+      --secondary: #2c3e50;
+      --secondary-light: #34495e;
+      --success: #27ae60;
+      --success-dark: #219653;
+      --success-light: #d5f4e6;
+      --danger: #e74c3c;
+      --danger-dark: #c0392b;
+      --danger-light: #fde8e6;
+      --warning: #f39c12;
+      --warning-dark: #e67e22;
+      --warning-light: #fef5e7;
+      --info: #17a2b8;
+      --info-dark: #138496;
+      --info-light: #e3f2fd;
+      --light: #ecf0f1;
+      --light-dark: #bdc3c7;
+      --dark: #2c3e50;
+      --gray: #95a5a6;
+      --gray-light: #ecf0f1;
+      --gray-dark: #7f8c8d;
+      --white: #ffffff;
+      --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      --shadow-lg: 0 10px 20px rgba(0, 0, 0, 0.15);
+      --radius: 8px;
+      --radius-sm: 4px;
+      --radius-lg: 12px;
+      --transition: all 0.3s ease;
+      --transition-fast: all 0.15s ease;
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      color: var(--dark);
+      line-height: 1.6;
+      min-height: 100vh;
+      font-size: 14px;
+    }
+    
+    /* Container d'authentification */
+    .auth-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    .auth-form {
+      background: var(--white);
+      padding: 40px;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      width: 100%;
+      max-width: 450px;
+      border-top: 4px solid var(--primary);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .auth-form::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--primary), var(--success), var(--warning));
+    }
+    
+    .auth-form h2 {
+      text-align: center;
+      margin-bottom: 30px;
+      color: var(--secondary);
+      font-size: 1.8rem;
+      font-weight: 700;
+    }
+    
+    .auth-logo {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    
+    .auth-logo i {
+      font-size: 3rem;
+      color: var(--primary);
+      margin-bottom: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--info));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    /* Application principale */
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    
+    header {
+      text-align: center;
+      margin-bottom: 20px;
+      padding: 25px;
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+      border-top: 4px solid var(--primary);
+    }
+    
+    header::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--primary), var(--success), var(--warning));
+    }
+    
+    h1 {
+      color: var(--secondary);
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 15px;
+      font-weight: 800;
+    }
+    
+    .tagline {
+      color: var(--gray);
+      font-size: 1.2rem;
+      font-weight: 500;
+    }
+    
+    .user-info {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: var(--light);
+      padding: 10px 15px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.9rem;
+      border: 1px solid var(--light-dark);
+    }
+    
+    .user-role {
+      background: var(--primary);
+      color: white;
+      padding: 3px 10px;
+      border-radius: 15px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    
+    /* Badges de rôle */
+    .badge-vendeur { 
+      background: var(--success); 
+      color: white; 
+    }
+    
+    .badge-gerant { 
+      background: var(--warning); 
+      color: var(--dark); 
+    }
+    
+    .badge-admin { 
+      background: var(--danger); 
+      color: white; 
+    }
+    
+    .badge-super_admin { 
+      background: #6f42c1; 
+      color: white; 
+    }
+    
+    /* Navigation par onglets */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+      background: var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      border: 1px solid var(--light-dark);
+    }
+    
+    .tab-button {
+      padding: 15px 20px;
+      background: var(--light);
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      flex-grow: 1;
+      text-align: center;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 0.9rem;
+      color: var(--dark);
+      border-right: 1px solid var(--light-dark);
+    }
+    
+    .tab-button:last-child {
+      border-right: none;
+    }
+    
+    .tab-button:hover {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+    }
+    
+    .tab-button.active {
+      background: var(--primary);
+      color: var(--white);
+      box-shadow: inset 0 -3px 0 var(--primary-dark);
+    }
+    
+    .tab-content {
+      display: none;
+      animation: fadeIn 0.5s ease-in-out;
+    }
+    
+    .tab-content.active {
+      display: block;
+    }
+    
+    @keyframes fadeIn {
+      from { 
+        opacity: 0; 
+        transform: translateY(10px);
+      }
+      to { 
+        opacity: 1; 
+        transform: translateY(0);
+      }
+    }
+    
+    /* Styles communs */
+    .dashboard {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+    
+    .card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 25px;
+      box-shadow: var(--shadow);
+      text-align: center;
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      border-left: 4px solid var(--primary);
+      border: 1px solid var(--light-dark);
+    }
+    
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--shadow-lg);
+    }
+    
+    .card:nth-child(1) { border-left-color: var(--primary); }
+    .card:nth-child(2) { border-left-color: var(--success); }
+    .card:nth-child(3) { border-left-color: var(--warning); }
+    .card:nth-child(4) { border-left-color: var(--danger); }
+    
+    .card h3 {
+      color: var(--secondary);
+      margin-bottom: 15px;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-weight: 600;
+    }
+    
+    .card-value {
+      font-size: 2rem;
+      font-weight: bold;
+      margin: 15px 0;
+      color: var(--primary);
+    }
+    
+    .card:nth-child(2) .card-value { color: var(--success); }
+    .card:nth-child(3) .card-value { color: var(--warning); }
+    .card:nth-child(4) .card-value { color: var(--danger); }
+    
+    .card-trend {
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      color: var(--gray);
+    }
+    
+    .trend-up {
+      color: var(--success);
+    }
+    
+    .trend-down {
+      color: var(--danger);
+    }
+    
+    .section {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 25px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+      transition: var(--transition);
+      border: 1px solid var(--light-dark);
+    }
+    
+    .section:hover {
+      box-shadow: var(--shadow-lg);
+    }
+    
+    .section-title {
+      display: flex;
+      align-items: center;
+      margin-bottom: 20px;
+      color: var(--secondary);
+      border-bottom: 2px solid var(--light);
+      padding-bottom: 10px;
+      font-size: 1.3rem;
+      font-weight: 700;
+    }
+    
+    .section-title i {
+      margin-right: 10px;
+      font-size: 1.4rem;
+      color: var(--primary);
+    }
+    
+    .form-group {
+      margin-bottom: 20px;
+    }
+    
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: var(--secondary);
+      font-size: 0.9rem;
+    }
+    
+    input, select, textarea {
+      width: 100%;
+      padding: 12px 15px;
+      border: 1px solid var(--light-dark);
+      border-radius: var(--radius);
+      font-size: 1rem;
+      transition: var(--transition-fast);
+      font-family: inherit;
+      background: var(--white);
+    }
+    
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+      background: var(--primary-light);
+    }
+    
+    input:disabled, select:disabled, textarea:disabled {
+      background: var(--light);
+      color: var(--gray);
+      cursor: not-allowed;
+    }
+    
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 25px;
+      background: var(--primary);
+      color: var(--white);
+      border: none;
+      border-radius: var(--radius);
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 600;
+      transition: var(--transition);
+      text-decoration: none;
+      border: 1px solid transparent;
+    }
+    
+    .btn:hover {
+      background: var(--primary-dark);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+    }
+    
+    .btn:active {
+      transform: translateY(0);
+    }
+    
+    .btn:disabled {
+      background: var(--gray);
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+    
+    .btn-block {
+      display: flex;
+      width: 100%;
+    }
+    
+    .btn-success {
+      background: var(--success);
+    }
+    
+    .btn-success:hover {
+      background: var(--success-dark);
+    }
+    
+    .btn-danger {
+      background: var(--danger);
+    }
+    
+    .btn-danger:hover {
+      background: var(--danger-dark);
+    }
+    
+    .btn-warning {
+      background: var(--warning);
+    }
+    
+    .btn-warning:hover {
+      background: var(--warning-dark);
+    }
+    
+    .btn-info {
+      background: var(--info);
+    }
+    
+    .btn-info:hover {
+      background: var(--info-dark);
+    }
+    
+    .btn-light {
+      background: var(--light);
+      color: var(--dark);
+    }
+    
+    .btn-light:hover {
+      background: var(--light-dark);
+    }
+    
+    .btn-sm {
+      padding: 8px 12px;
+      font-size: 0.85rem;
+    }
+    
+    .btn-lg {
+      padding: 15px 30px;
+      font-size: 1.1rem;
+    }
+    
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+      background: var(--white);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    
+    th, td {
+      padding: 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--light-dark);
+    }
+    
+    th {
+      background-color: var(--light);
+      font-weight: 700;
+      color: var(--secondary);
+      text-transform: uppercase;
+      font-size: 0.8rem;
+      letter-spacing: 0.5px;
+    }
+    
+    tr:hover {
+      background-color: var(--primary-light);
+    }
+    
+    tr:last-child td {
+      border-bottom: none;
+    }
+    
+    .action-buttons {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    
+    .alert {
+      padding: 15px;
+      border-radius: var(--radius);
+      margin-bottom: 20px;
+      display: none;
+      animation: fadeIn 0.5s;
+      border: 1px solid transparent;
+    }
+    
+    .alert.show {
+      display: flex;
+      align-items: center;
+    }
+    
+    .alert-icon {
+      margin-right: 10px;
+      font-size: 1.2rem;
+    }
+    
+    .alert-success {
+      background-color: var(--success-light);
+      color: var(--success-dark);
+      border-color: var(--success);
+    }
+    
+    .alert-danger {
+      background-color: var(--danger-light);
+      color: var(--danger-dark);
+      border-color: var(--danger);
+    }
+    
+    .alert-warning {
+      background-color: var(--warning-light);
+      color: var(--warning-dark);
+      border-color: var(--warning);
+    }
+    
+    .alert-info {
+      background-color: var(--info-light);
+      color: var(--info-dark);
+      border-color: var(--info);
+    }
+    
+    .total-display {
+      text-align: right;
+      font-size: 1.2rem;
+      font-weight: bold;
+      margin-top: 20px;
+      padding: 15px;
+      background-color: var(--light);
+      border-radius: var(--radius);
+      border: 1px solid var(--light-dark);
+    }
+    
+    .export-buttons {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 15px;
+      flex-wrap: wrap;
+    }
+    
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+      gap: 20px;
+    }
+    
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+    }
+    
+    /* Styles pour l'upload d'image */
+    .image-upload-container {
+      margin-bottom: 20px;
+    }
+    
+    .image-preview {
+      width: 100%;
+      max-height: 200px;
+      border: 2px dashed var(--light-dark);
+      border-radius: var(--radius);
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: var(--light);
+      transition: var(--transition);
+    }
+    
+    .image-preview:hover {
+      border-color: var(--primary);
+    }
+    
+    .image-preview img {
+      max-width: 100%;
+      max-height: 180px;
+      object-fit: contain;
+    }
+    
+    .image-preview-placeholder {
+      padding: 30px;
+      text-align: center;
+      color: var(--gray);
+    }
+    
+    .image-preview-placeholder i {
+      font-size: 3rem;
+      margin-bottom: 10px;
+      color: var(--light-dark);
+    }
+    
+    .upload-btn {
+      display: inline-block;
+      padding: 10px 15px;
+      background: var(--light);
+      color: var(--dark);
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: var(--transition);
+      margin-top: 10px;
+      text-align: center;
+      width: 100%;
+      border: 1px solid var(--light-dark);
+      font-weight: 600;
+    }
+    
+    .upload-btn:hover {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+    
+    /* Styles pour les articles avec images */
+    .article-with-image {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+    
+    .article-image {
+      width: 50px;
+      height: 50px;
+      border-radius: var(--radius-sm);
+      object-fit: cover;
+      flex-shrink: 0;
+      border: 1px solid var(--light-dark);
+    }
+    
+    .article-image-small {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-sm);
+      object-fit: cover;
+      border: 1px solid var(--light-dark);
+    }
+    
+    .article-image-placeholder {
+      width: 50px;
+      height: 50px;
+      background: var(--light);
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gray);
+      border: 1px solid var(--light-dark);
+    }
+    
+    /* Amélioration des sélecteurs */
+    select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%23333' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 15px center;
+      background-size: 16px;
+      padding-right: 40px;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      appearance: none;
+    }
+
+    /* Modal de confirmation */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.5);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(5px);
+    }
+    
+    .modal.show {
+      display: flex;
+      animation: fadeIn 0.3s ease;
+    }
+    
+    .modal-content {
+      background-color: var(--white);
+      padding: 30px;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      max-width: 500px;
+      width: 90%;
+      text-align: center;
+      border-top: 4px solid var(--primary);
+      position: relative;
+    }
+    
+    .modal-content h2 {
+      color: var(--secondary);
+      margin-bottom: 15px;
+      font-size: 1.5rem;
+    }
+    
+    .modal-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin-top: 20px;
+    }
+
+    /* Styles pour les prix */
+    .price-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+    }
+    
+    .price-info {
+      font-size: 0.85rem;
+      color: var(--gray);
+      margin-top: 5px;
+      font-style: italic;
+    }
+
+    /* Styles pour paiement partiel */
+    .payment-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+    }
+    
+    .payment-status {
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .payment-paid {
+      background-color: var(--success-light);
+      color: var(--success-dark);
+      border: 1px solid var(--success);
+    }
+    
+    .payment-partial {
+      background-color: var(--warning-light);
+      color: var(--warning-dark);
+      border: 1px solid var(--warning);
+    }
+    
+    .payment-reserved {
+      background-color: var(--info-light);
+      color: var(--info-dark);
+      border: 1px solid var(--info);
+    }
+    
+    /* Styles pour la recherche */
+    .search-container {
+      margin-bottom: 20px;
+      position: relative;
+    }
+    
+    .search-input {
+      padding-left: 40px;
+    }
+    
+    .search-icon {
+      position: absolute;
+      left: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--gray);
+    }
+    
+    /* Styles pour les réservations */
+    .reservation-badge {
+      display: inline-block;
+      padding: 5px 10px;
+      border-radius: 20px;
+      background-color: var(--light);
+      color: var(--gray-dark);
+      font-size: 0.8rem;
+      margin-left: 10px;
+      border: 1px solid var(--light-dark);
+    }
+
+    /* Loading spinner */
+    .spinner {
+      border: 4px solid var(--light);
+      border-top: 4px solid var(--primary);
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+      margin: 20px auto;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* Badge de notification */
+    .badge {
+      background: var(--danger);
+      color: white;
+      border-radius: 50%;
+      padding: 2px 6px;
+      font-size: 0.7rem;
+      margin-left: 5px;
+      min-width: 18px;
+      height: 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 40px;
+      color: var(--gray);
+    }
+    
+    .empty-state i {
+      font-size: 3rem;
+      margin-bottom: 15px;
+      color: var(--light-dark);
+    }
+    
+    .empty-state p {
+      font-size: 1.1rem;
+      margin-bottom: 10px;
+    }
+    
+    .empty-state .btn {
+      margin-top: 15px;
+    }
+    
+    /* Table responsive */
+    .table-responsive {
+      overflow-x: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--light-dark);
+    }
+    
+    .table-responsive table {
+      margin: 0;
+      min-width: 600px;
+    }
+    
+    /* Status badges */
+    .status-badge {
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+      font-size: 0.75rem;
+      font-weight: bold;
+      text-transform: uppercase;
+    }
+    
+    .status-active {
+      background-color: var(--success-light);
+      color: var(--success-dark);
+      border: 1px solid var(--success);
+    }
+    
+    .status-inactive {
+      background-color: var(--danger-light);
+      color: var(--danger-dark);
+      border: 1px solid var(--danger);
+    }
+    
+    .status-pending {
+      background-color: var(--warning-light);
+      color: var(--warning-dark);
+      border: 1px solid var(--warning);
+    }
+    
+    /* Loading overlay */
+    .loading-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.8);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 18px;
+      flex-direction: column;
+      backdrop-filter: blur(5px);
+    }
+    
+    .loading-message {
+      margin-top: 15px;
+      font-weight: 600;
+    }
+    
+    /* Progress bar */
+    .progress-bar {
+      width: 100%;
+      height: 6px;
+      background: var(--light);
+      border-radius: 3px;
+      overflow: hidden;
+      margin: 10px 0;
+    }
+    
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--success));
+      border-radius: 3px;
+      transition: width 0.3s ease;
+    }
+    
+    /* Tooltip */
+    .tooltip {
+      position: relative;
+      display: inline-block;
+    }
+    
+    .tooltip .tooltip-text {
+      visibility: hidden;
+      width: 200px;
+      background: var(--dark);
+      color: var(--white);
+      text-align: center;
+      border-radius: var(--radius);
+      padding: 8px;
+      position: absolute;
+      z-index: 1;
+      bottom: 125%;
+      left: 50%;
+      transform: translateX(-50%);
+      opacity: 0;
+      transition: opacity 0.3s;
+      font-size: 0.8rem;
+      font-weight: normal;
+    }
+    
+    .tooltip:hover .tooltip-text {
+      visibility: visible;
+      opacity: 1;
+    }
+    
+    /* Responsive Design */
+    @media (max-width: 1200px) {
+      .container {
+        padding: 15px;
+      }
+      
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+      
+      .price-container,
+      .payment-container {
+        grid-template-columns: 1fr;
+      }
+    }
+    
+    @media (max-width: 768px) {
+      .dashboard {
+        grid-template-columns: 1fr;
+      }
+      
+      .export-buttons {
+        flex-direction: column;
+      }
+      
+      .tabs {
+        flex-direction: column;
+      }
+      
+      .tab-button {
+        border-right: none;
+        border-bottom: 1px solid var(--light-dark);
+      }
+      
+      .tab-button:last-child {
+        border-bottom: none;
+      }
+      
+      .user-info {
+        position: relative;
+        top: auto;
+        right: auto;
+        justify-content: center;
+        margin-bottom: 15px;
+        width: fit-content;
+        margin-left: auto;
+        margin-right: auto;
+      }
+      
+      header {
+        text-align: center;
+        padding: 20px 15px;
+      }
+      
+      h1 {
+        font-size: 2rem;
+        flex-direction: column;
+        gap: 10px;
+      }
+      
+      .modal-content {
+        padding: 20px;
+        margin: 20px;
+      }
+      
+      .modal-buttons {
+        flex-direction: column;
+      }
+      
+      .action-buttons {
+        flex-direction: column;
+      }
+      
+      .auth-form {
+        padding: 30px 20px;
+      }
+    }
+    
+    @media (max-width: 480px) {
+      .container {
+        padding: 10px;
+      }
+      
+      .section {
+        padding: 20px 15px;
+      }
+      
+      .card {
+        padding: 20px 15px;
+      }
+      
+      .btn {
+        padding: 10px 20px;
+        font-size: 0.9rem;
+      }
+      
+      h1 {
+        font-size: 1.8rem;
+      }
+      
+      .card-value {
+        font-size: 1.8rem;
+      }
+    }
+    
+    /* Print styles */
+    @media print {
+      .tabs,
+      .user-info,
+      .export-buttons,
+      .btn:not(.print-btn) {
+        display: none !important;
+      }
+      
+      .tab-content {
+        display: block !important;
+      }
+      
+      body {
+        background: white;
+        color: black;
+      }
+      
+      .section {
+        box-shadow: none;
+        border: 1px solid #000;
+      }
+    }
+    
+    /* Dark mode support */
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --light: #2c3e50;
+        --light-dark: #34495e;
+        --white: #1a1a1a;
+        --dark: #ecf0f1;
+        --gray: #bdc3c7;
+      }
+    }
+    
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    
+    ::-webkit-scrollbar-track {
+      background: var(--light);
+      border-radius: 4px;
+    }
+    
+    ::-webkit-scrollbar-thumb {
+      background: var(--primary);
+      border-radius: 4px;
+    }
+    
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--primary-dark);
+    }
+    
+    /* Focus styles for accessibility */
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+    
+    /* Animation classes */
+    .fade-in {
+      animation: fadeIn 0.5s ease-in-out;
+    }
+    
+    .slide-up {
+      animation: slideUp 0.5s ease-in-out;
+    }
+    
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    /* Utility classes */
+    .text-center { text-align: center; }
+    .text-left { text-align: left; }
+    .text-right { text-align: right; }
+    .text-primary { color: var(--primary); }
+    .text-success { color: var(--success); }
+    .text-danger { color: var(--danger); }
+    .text-warning { color: var(--warning); }
+    .text-muted { color: var(--gray); }
+    .mb-0 { margin-bottom: 0; }
+    .mb-1 { margin-bottom: 10px; }
+    .mb-2 { margin-bottom: 20px; }
+    .mb-3 { margin-bottom: 30px; }
+    .mt-1 { margin-top: 10px; }
+    .mt-2 { margin-top: 20px; }
+    .mt-3 { margin-top: 30px; }
+    .p-1 { padding: 10px; }
+    .p-2 { padding: 20px; }
+    .p-3 { padding: 30px; }
+    .d-flex { display: flex; }
+    .d-block { display: block; }
+    .d-none { display: none; }
+    .justify-center { justify-content: center; }
+    .align-center { align-items: center; }
+    .w-100 { width: 100%; }
+    .h-100 { height: 100%; }
+  </style>
+</head>
+
+<body>
+  <!-- Container d'authentification -->
+  <div id="authContainer" class="auth-container">
+    <div class="auth-form">
+      <div class="auth-logo">
+        <i class="fas fa-tshirt"></i>
+        <h2>TheoVêt</h2>
+      </div>
+      <div class="form-group">
+        <label for="loginEmail"><i class="fas fa-envelope"></i> Email</label>
+        <input type="email" id="loginEmail" placeholder="votre@email.com">
+      </div>
+      <div class="form-group">
+        <label for="loginPassword"><i class="fas fa-lock"></i> Mot de passe</label>
+        <input type="password" id="loginPassword" placeholder="Votre mot de passe">
+      </div>
+      <button class="btn btn-block" onclick="login()">
+        <i class="fas fa-sign-in-alt"></i> Se connecter
+      </button>
+      <div style="text-align: center; margin-top: 20px;">
+        <button class="btn btn-info" onclick="showRegisterAccess()" style="background: transparent; color: var(--primary); padding: 5px;">
+          <i class="fas fa-user-plus"></i> Créer un compte
+        </button>
+        <button class="btn btn-info" onclick="showForgotPassword()" style="background: transparent; color: var(--primary); padding: 5px; margin-left: 10px;">
+          <i class="fas fa-key"></i> Mot de passe oublié
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal d'accès création de compte -->
+  <div class="modal" id="registerAccessModal">
+    <div class="modal-content">
+      <h2><i class="fas fa-shield-alt"></i> Accès Création de Compte</h2>
+      <p>Veuillez saisir le mot de passe d'autorisation pour créer un compte</p>
+      <div class="form-group">
+        <input type="password" id="registerAccessPassword" placeholder="Mot de passe d'autorisation" onkeypress="if(event.key=='Enter') verifyRegisterAccess()">
+      </div>
+      <div class="modal-buttons">
+        <button class="btn btn-success" onclick="verifyRegisterAccess()">
+          <i class="fas fa-check"></i> Valider
+        </button>
+        <button class="btn" onclick="cancelRegisterAccess()">
+          <i class="fas fa-times"></i> Annuler
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Formulaire d'inscription -->
+  <div id="registerContainer" class="auth-container" style="display: none;">
+    <div class="auth-form">
+      <div class="auth-logo">
+        <i class="fas fa-user-plus"></i>
+        <h2>Créer un compte</h2>
+      </div>
+      <div class="form-group">
+        <label for="registerEmail"><i class="fas fa-envelope"></i> Email</label>
+        <input type="email" id="registerEmail" placeholder="votre@email.com">
+      </div>
+      <div class="form-group">
+        <label for="registerPassword"><i class="fas fa-lock"></i> Mot de passe</label>
+        <input type="password" id="registerPassword" placeholder="Minimum 6 caractères">
+      </div>
+      <div class="form-group">
+        <label for="registerName"><i class="fas fa-user"></i> Nom complet</label>
+        <input type="text" id="registerName" placeholder="Votre nom">
+      </div>
+      <div class="form-group">
+        <label for="registerRole"><i class="fas fa-user-tag"></i> Rôle</label>
+        <select id="registerRole">
+          <option value="vendeur">Vendeur</option>
+          <option value="gerant">Gérant</option>
+          <option value="admin">Administrateur</option>
+        </select>
+      </div>
+      <button class="btn btn-block" onclick="register()">
+        <i class="fas fa-user-plus"></i> Créer le compte
+      </button>
+      <div style="text-align: center; margin-top: 20px;">
+        <button class="btn btn-info" onclick="showLogin()" style="background: transparent; color: var(--primary); padding: 5px;">
+          <i class="fas fa-arrow-left"></i> Retour à la connexion
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application principale -->
+  <div id="mainApp" class="container" style="display: none;">
+    <header>
+      <div class="user-info" id="userInfo">
+        <i class="fas fa-user"></i>
+        <span id="userName">Utilisateur</span>
+        <span class="user-role" id="userRole">Role</span>
+        
+        <!-- Bouton de vérification des mises à jour -->
+        <button class="btn btn-sm btn-info" onclick="updateManager.forceUpdateCheck()" title="Vérifier les mises à jour">
+          <i class="fas fa-sync-alt"></i>
+        </button>
+        
+        <button class="btn btn-sm btn-danger" onclick="logout()" title="Déconnexion">
+          <i class="fas fa-sign-out-alt"></i>
+        </button>
+      </div>
+      
+      <h1><i class="fas fa-tshirt"></i> TheoVêt</h1>
+      <p class="tagline">Solution complète de gestion de commerce de vêtements</p>
+    </header>
+    
+    <!-- Navigation par onglets -->
+    <div class="tabs">
+      <button class="tab-button active" onclick="showTab('dashboard')">
+        <i class="fas fa-chart-line"></i> Tableau de bord
+      </button>
+      <button class="tab-button" onclick="showTab('add-article')">
+        <i class="fas fa-plus-circle"></i> Ajouter un article
+      </button>
+      <button class="tab-button" onclick="showTab('sales')">
+        <i class="fas fa-shopping-cart"></i> Ventes
+      </button>
+      <button class="tab-button" onclick="showTab('reservations')">
+        <i class="fas fa-calendar-check"></i> Réservations
+      </button>
+      <button class="tab-button" onclick="showTab('stock')">
+        <i class="fas fa-warehouse"></i> Stock
+      </button>
+      <button class="tab-button" onclick="showTab('reports')">
+        <i class="fas fa-file-alt"></i> Rapports
+      </button>
+      <button class="tab-button" onclick="showTab('archives')">
+        <i class="fas fa-archive"></i> Archives
+      </button>
+    </div>
+    
+    <div id="alertBox"></div>
+    
+    <!-- Onglet Tableau de bord -->
+    <div id="dashboard" class="tab-content active">
+      <div class="dashboard">
+        <div class="card" onclick="showTab('stock')">
+          <h3><i class="fas fa-boxes"></i> Valeur du stock</h3>
+          <div class="card-value" id="valeurStock">0 FCFA</div>
+          <div class="card-trend" id="stockTrend">
+            <i class="fas fa-chart-line"></i> <span>Chargement...</span>
+          </div>
+        </div>
+        <div class="card" onclick="showTab('stock')">
+          <h3><i class="fas fa-tshirt"></i> Total articles</h3>
+          <div class="card-value" id="totalArticles">0</div>
+          <div class="card-trend" id="articlesTrend">
+            <i class="fas fa-boxes"></i> <span>En stock</span>
+          </div>
+        </div>
+        <div class="card" onclick="showTab('sales')">
+          <h3><i class="fas fa-shopping-cart"></i> Ventes aujourd'hui</h3>
+          <div class="card-value" id="ventesAujourdhui">0 FCFA</div>
+          <div class="card-trend" id="salesTrend">
+            <i class="fas fa-chart-bar"></i> <span>Chargement...</span>
+          </div>
+        </div>
+        <div class="card" onclick="showTab('reservations')">
+          <h3><i class="fas fa-calendar-check"></i> Réservations</h3>
+          <div class="card-value" id="reservationsCount">0</div>
+          <div class="card-trend" id="reservationsTrend">
+            <i class="fas fa-clock"></i> <span>En cours</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="grid-2">
+        <div class="section">
+          <h2 class="section-title"><i class="fas fa-receipt"></i> Dernières ventes</h2>
+          <div class="table-responsive">
+            <table id="tableRecentSales">
+              <thead>
+                <tr>
+                  <th>Article</th>
+                  <th>Quantité</th>
+                  <th>Total (FCFA)</th>
+                  <th>Date</th>
+                  <th>Vendeur</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="empty-state" id="emptyRecentSales">
+            <i class="fas fa-receipt"></i>
+            <p>Aucune vente récente</p>
+          </div>
+        </div>
+        
+        <div class="section">
+          <h2 class="section-title"><i class="fas fa-money-bill-wave"></i> Dépenses récentes</h2>
+          <div class="table-responsive">
+            <table id="tableRecentExpenses">
+              <thead>
+                <tr>
+                  <th>Description</th>
+                  <th>Montant (FCFA)</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="empty-state" id="emptyRecentExpenses">
+            <i class="fas fa-money-bill-wave"></i>
+            <p>Aucune dépense récente</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Onglet Ajouter un article -->
+    <div id="add-article" class="tab-content">
+      <div class="section">
+        <h2 class="section-title"><i class="fas fa-plus-circle"></i> Ajouter un article</h2>
+        <div class="form-group">
+          <label for="nom"><i class="fas fa-tag"></i> Nom de l'article</label>
+          <input type="text" id="nom" placeholder="Ex: Chemise en lin">
+        </div>
+        <div class="form-group">
+          <label for="type"><i class="fas fa-list"></i> Type</label>
+          <select id="type">
+            <option value="">Sélectionner un type</option>
+            <option value="friperie">Friperie</option>
+            <option value="magasin">Magasin</option>
+            <option value="luxe">Luxe</option>
+            <option value="sport">Sport</option>
+            <option value="enfant">Enfant</option>
+            <option value="femme">Femme</option>
+            <option value="homme">Homme</option>
+            <option value="accessoire">Accessoire</option>
+          </select>
+        </div>
+        <div class="price-container">
+          <div class="form-group">
+            <label for="prixConstant"><i class="fas fa-tag"></i> Prix constant (FCFA)</label>
+            <input type="number" id="prixConstant" placeholder="Ex: 5000" min="0" step="100">
+            <div class="price-info">Prix de référence de l'article</div>
+          </div>
+          <div class="form-group">
+            <label for="prixPersonnalise"><i class="fas fa-edit"></i> Prix personnalisé (FCFA)</label>
+            <input type="number" id="prixPersonnalise" placeholder="Ex: 4500 (optionnel)" min="0" step="100">
+            <div class="price-info">Prix de vente actuel (laisser vide pour utiliser le prix constant)</div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="quantite"><i class="fas fa-cubes"></i> Quantité</label>
+          <input type="number" id="quantite" placeholder="Ex: 10" min="0">
+        </div>
+        <div class="form-group">
+          <label for="description"><i class="fas fa-file-alt"></i> Description (optionnel)</label>
+          <textarea id="description" placeholder="Description de l'article..." rows="3"></textarea>
+        </div>
+        <div class="form-group image-upload-container">
+          <label><i class="fas fa-image"></i> Photo de l'article</label>
+          <div class="image-preview" id="imagePreview">
+            <div class="image-preview-placeholder">
+              <i class="fas fa-image"></i>
+              <p>Aucune image sélectionnée</p>
+            </div>
+          </div>
+          <input type="file" id="uploadImage" accept="image/*" style="display: none;">
+          <label for="uploadImage" class="upload-btn">
+            <i class="fas fa-upload"></i> Choisir une image
+          </label>
+        </div>
+        <button class="btn btn-block" onclick="ajouterArticle()" id="addArticleBtn">
+          <i class="fas fa-plus"></i> Ajouter l'article
+        </button>
+      </div>
+    </div>
+    
+    <!-- Onglet Ventes -->
+    <div id="sales" class="tab-content">
+      <div class="grid-2">
+        <div class="section">
+          <h2 class="section-title"><i class="fas fa-shopping-cart"></i> Enregistrer une vente</h2>
+          <div class="form-group">
+            <label for="articleVente"><i class="fas fa-tag"></i> Article</label>
+            <select id="articleVente"></select>
+          </div>
+          <div class="form-group">
+            <label for="quantiteVente"><i class="fas fa-cubes"></i> Quantité vendue</label>
+            <input type="number" id="quantiteVente" placeholder="Ex: 2" min="1">
+          </div>
+          <div class="form-group">
+            <label for="prixVente"><i class="fas fa-money-bill"></i> Prix de vente (FCFA)</label>
+            <input type="number" id="prixVente" placeholder="Prix unitaire" min="0" step="100">
+            <div class="price-info">Le prix par défaut est celui défini pour l'article</div>
+          </div>
+          <div class="payment-container">
+            <div class="form-group">
+              <label for="montantVerse"><i class="fas fa-hand-holding-usd"></i> Montant versé (FCFA)</label>
+              <input type="number" id="montantVerse" placeholder="Ex: 5000" min="0" step="100">
+            </div>
+            <div class="form-group">
+              <label for="vendeur"><i class="fas fa-user"></i> Vendeur</label>
+              <input type="text" id="vendeur" placeholder="Nom du vendeur" value="">
+            </div>
+          </div>
+          <button class="btn btn-success btn-block" onclick="vendreArticle()">
+            <i class="fas fa-cash-register"></i> Enregistrer la vente
+          </button>
+        </div>
+        
+        <div class="section">
+          <h2 class="section-title"><i class="fas fa-money-bill-wave"></i> Enregistrer une dépense</h2>
+          <div class="form-group">
+            <label for="descriptionDepense"><i class="fas fa-file-alt"></i> Description de la dépense</label>
+            <input type="text" id="descriptionDepense" placeholder="Ex: Achat de matériel, Loyer, etc.">
+          </div>
+          <div class="form-group">
+            <label for="montantDepense"><i class="fas fa-money-bill"></i> Montant (FCFA)</label>
+            <input type="number" id="montantDepense" placeholder="Ex: 25000" min="0" step="100">
+          </div>
+          <button class="btn btn-danger btn-block" onclick="enregistrerDepense()">
+            <i class="fas fa-money-bill"></i> Enregistrer la dépense
+          </button>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Onglet Réservations -->
+    <div id="reservations" class="tab-content">
+      <div class="grid-2">
+        <div class="section">
+          <h2 class="section-title"><i class="fas fa-calendar-check"></i> Réservations en cours</h2>
+          
+          <div class="search-container">
+            <i class="fas fa-search search-icon"></i>
+            <input type="text" id="searchReservation" class="search-input" placeholder="Rechercher une réservation..." onkeyup="filtrerReservations()">
+          </div>
+          
+          <div class="table-responsive">
+            <table id="tableReservations">
+              <thead>
+                <tr>
+                  <th>Client</th>
+                  <th>Téléphone</th>
+                  <th>Article</th>
+                  <th>Prix total</th>
+                  <th>Montant versé</th>
+                  <th>Reste à payer</th>
+                  <th>Date</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="empty-state" id="emptyReservations">
+            <i class="fas fa-calendar-times"></i>
+            <p>Aucune réservation en cours</p>
+          </div>
+        </div>
+        
+        <div class="section">
+          <h2 class="section-title"><i class="fas fa-calendar-plus"></i> Nouvelle réservation</h2>
+          <div class="form-group">
+            <label for="clientReservation"><i class="fas fa-user"></i> Nom du client</label>
+            <input type="text" id="clientReservation" placeholder="Ex: Jean Dupont">
+          </div>
+          <div class="form-group">
+            <label for="telephoneReservation"><i class="fas fa-phone"></i> Téléphone</label>
+            <input type="text" id="telephoneReservation" placeholder="Ex: 77 123 45 67">
+          </div>
+          <div class="form-group">
+            <label for="articleReservation"><i class="fas fa-tag"></i> Article</label>
+            <select id="articleReservation"></select>
+          </div>
+          <div class="form-group">
+            <label for="quantiteReservation"><i class="fas fa-cubes"></i> Quantité</label>
+            <input type="number" id="quantiteReservation" placeholder="Ex: 1" value="1" min="1">
+          </div>
+          <div class="form-group">
+            <label for="prixReservation"><i class="fas fa-money-bill"></i> Prix de vente (FCFA)</label>
+            <input type="number" id="prixReservation" placeholder="Prix unitaire" min="0" step="100">
+          </div>
+          <div class="form-group">
+            <label for="montantVerseReservation"><i class="fas fa-hand-holding-usd"></i> Montant versé (FCFA)</label>
+            <input type="number" id="montantVerseReservation" placeholder="Ex: 5000" min="0" step="100">
+          </div>
+          <button class="btn btn-info btn-block" onclick="creerReservation()">
+            <i class="fas fa-calendar-plus"></i> Créer la réservation
+          </button>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Onglet Stock -->
+    <div id="stock" class="tab-content">
+      <div class="section">
+        <h2 class="section-title"><i class="fas fa-warehouse"></i> Stock actuel</h2>
+        
+        <div class="search-container">
+          <i class="fas fa-search search-icon"></i>
+          <input type="text" id="searchStock" class="search-input" placeholder="Rechercher un article..." onkeyup="filtrerStock()">
+        </div>
+        
+        <div class="table-responsive">
+          <table id="tableStock">
+            <thead>
+              <tr>
+                <th>Article</th>
+                <th>Type</th>
+                <th>Prix constant</th>
+                <th>Prix actuel</th>
+                <th>Quantité</th>
+                <th>Valeur</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="empty-state" id="emptyStock">
+          <i class="fas fa-box-open"></i>
+          <p>Aucun article en stock</p>
+        </div>
+        <div class="total-display">
+          Valeur totale du stock: <span id="totalStockValue">0</span> FCFA
+        </div>
+        <div class="export-buttons">
+          <button class="btn btn-warning" onclick="exporterPDF()">
+            <i class="fas fa-file-pdf"></i> Exporter le stock en PDF
+          </button>
+          <button class="btn btn-danger" onclick="reinitialiserApplication()">
+            <i class="fas fa-trash-alt"></i> Réinitialiser l'application
+          </button>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Onglet Rapports -->
+    <div id="reports" class="tab-content">
+      <div class="grid-2">
+        <div class="section">
+          <h2 class="section-title"><i class="fas fa-chart-line"></i> Rapport journalier</h2>
+          
+          <div class="search-container">
+            <i class="fas fa-search search-icon"></i>
+            <input type="text" id="searchReport" class="search-input" placeholder="Rechercher dans le rapport..." onkeyup="filtrerRapport()">
+          </div>
+          
+          <div class="table-responsive">
+            <table id="tableRapport">
+              <thead>
+                <tr>
+                  <th>Article</th>
+                  <th>Prix unitaire</th>
+                  <th>Quantité vendue</th>
+                  <th>Total (FCFA)</th>
+                  <th>Montant versé</th>
+                  <th>Reste à payer</th>
+                  <th>Heure</th>
+                  <th>Vendeur</th>
+                  <th>Statut</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="empty-state" id="emptyReport">
+            <i class="fas fa-receipt"></i>
+            <p>Aucune vente aujourd'hui</p>
+          </div>
+          <div class="total-display">
+            Total journalier : <span id="totalJour">0</span> FCFA | 
+            Total perçu : <span id="totalPerçu">0</span> FCFA | 
+            Total en attente : <span id="totalAttente">0</span> FCFA
+          </div>
+          <div class="export-buttons">
+            <button class="btn btn-warning" onclick="exporterPDF()">
+              <i class="fas fa-file-pdf"></i> Exporter en PDF
+            </button>
+            <button class="btn btn-info" onclick="genererRapportComplet()">
+              <i class="fas fa-file-alt"></i> Rapport Complet
+            </button>
+          </div>
+        </div>
+        
+        <div class="section">
+          <h2 class="section-title"><i class="fas fa-money-bill-wave"></i> Dépenses du mois</h2>
+          
+          <div class="search-container">
+            <i class="fas fa-search search-icon"></i>
+            <input type="text" id="searchExpenses" class="search-input" placeholder="Rechercher une dépense..." onkeyup="filtrerDepenses()">
+          </div>
+          
+          <div class="table-responsive">
+            <table id="tableDepenses">
+              <thead>
+                <tr>
+                  <th>Description</th>
+                  <th>Montant (FCFA)</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="empty-state" id="emptyExpenses">
+            <i class="fas fa-money-bill"></i>
+            <p>Aucune dépense ce mois-ci</p>
+          </div>
+          <div class="total-display">
+            Total des dépenses: <span id="totalDepenses">0</span> FCFA
+          </div>
+          <div class="export-buttons">
+            <button class="btn btn-warning" onclick="exporterArchivesPDF()">
+              <i class="fas fa-file-pdf"></i> Exporter les dépenses
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Onglet Archives -->
+    <div id="archives" class="tab-content">
+      <div class="section">
+        <h2 class="section-title"><i class="fas fa-archive"></i> Archives des ventes</h2>
+        
+        <div class="search-container">
+          <i class="fas fa-search search-icon"></i>
+          <input type="text" id="searchArchives" class="search-input" placeholder="Rechercher dans les archives..." onkeyup="filtrerArchives()">
+        </div>
+        
+        <div class="payment-container">
+          <div class="form-group">
+            <label for="dateDebut"><i class="fas fa-calendar"></i> Date de début</label>
+            <input type="date" id="dateDebut">
+          </div>
+          <div class="form-group">
+            <label for="dateFin"><i class="fas fa-calendar"></i> Date de fin</label>
+            <input type="date" id="dateFin">
+          </div>
+        </div>
+        <button class="btn btn-info" onclick="filtrerParDate()">
+          <i class="fas fa-filter"></i> Filtrer par date
+        </button>
+        
+        <div class="table-responsive">
+          <table id="tableArchives">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Article</th>
+                <th>Quantité</th>
+                <th>Prix unitaire</th>
+                <th>Total</th>
+                <th>Vendeur</th>
+                <th>Type</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="empty-state" id="emptyArchives">
+          <i class="fas fa-archive"></i>
+          <p>Aucune donnée archivée</p>
+        </div>
+        <div class="export-buttons">
+          <button class="btn btn-warning" onclick="exporterArchivesPDF()">
+            <i class="fas fa-file-pdf"></i> Exporter les archives en PDF
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de sécurité pour les ventes -->
+  <div class="modal" id="salesModal">
+    <div class="modal-content">
+      <h2><i class="fas fa-lock"></i> Accès sécurisé</h2>
+      <p>Veuillez saisir votre matricule pour consulter les ventes d'aujourd'hui</p>
+      <div class="form-group">
+        <input type="password" id="salesMatricule" placeholder="Matricule" onkeypress="if(event.key=='Enter') verifierMatriculeVentes()">
+      </div>
+      <div class="modal-buttons">
+        <button class="btn btn-success" onclick="verifierMatriculeVentes()">
+          <i class="fas fa-check"></i> Valider
+        </button>
+        <button class="btn" onclick="annulerAccesVentes()">
+          <i class="fas fa-times"></i> Annuler
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de réinitialisation -->
+  <div class="modal" id="resetModal">
+    <div class="modal-content">
+      <h2><i class="fas fa-exclamation-triangle"></i> Réinitialisation sécurisée</h2>
+      <p>Êtes-vous sûr de vouloir réinitialiser complètement l'application ?</p>
+      <p><strong>Cette action supprimera tous les articles et l'historique des ventes. Cette opération est irréversible.</strong></p>
+      <div class="form-group">
+        <input type="password" id="resetMatricule" placeholder="Matricule de confirmation" onkeypress="if(event.key=='Enter') verifierMatriculeReinitialisation()">
+      </div>
+      <div class="modal-buttons">
+        <button class="btn btn-danger" onclick="verifierMatriculeReinitialisation()">
+          <i class="fas fa-check"></i> Confirmer
+        </button>
+        <button class="btn" onclick="annulerReinitialisation()">
+          <i class="fas fa-times"></i> Annuler
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de finalisation de réservation -->
+  <div class="modal" id="finalizeReservationModal">
+    <div class="modal-content">
+      <h2><i class="fas fa-check-circle"></i> Finaliser la réservation</h2>
+      <p>Voulez-vous finaliser cette réservation et l'archiver ?</p>
+      <div id="reservationDetails"></div>
+      <div class="form-group">
+        <label for="montantFinalReservation">Montant final versé (FCFA)</label>
+        <input type="number" id="montantFinalReservation" placeholder="Montant total" min="0" step="100">
+      </div>
+      <div class="modal-buttons">
+        <button class="btn btn-success" onclick="finaliserReservation()">
+          <i class="fas fa-check"></i> Finaliser
+        </button>
+        <button class="btn" onclick="annulerFinalisation()">
+          <i class="fas fa-times"></i> Annuler
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de gestion des utilisateurs (admin) -->
+  <div class="modal" id="usersModal">
+    <div class="modal-content">
+      <h2><i class="fas fa-users"></i> Gestion des utilisateurs</h2>
+      <div id="usersList"></div>
+      <div class="modal-buttons">
+        <button class="btn btn-info" onclick="manageUsers()">
+          <i class="fas fa-sync"></i> Actualiser
+        </button>
+        <button class="btn" onclick="document.getElementById('usersModal').style.display = 'none'">
+          <i class="fas fa-times"></i> Fermer
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Script JavaScript Principal -->
+  <script>
+    // Initialisation des bibliothèques
+    const { jsPDF } = window.jspdf;
+
+    // CONFIGURATION FIREBASE
+    const firebaseConfig = {
+        apiKey: "AIzaSyAk2WeeIXedMJnL3NpYbSwqRJZpgBG3INA",
+        authDomain: "school-management-948bb.firebaseapp.com",
+        projectId: "school-management-948bb",
+        storageBucket: "school-management-948bb.firebasestorage.app",
+        messagingSenderId: "392451750924",
+        appId: "1:392451750924:web:b2ff2934cf75ec54f24229",
+        measurementId: "G-8JWE1RTT3T"
+    };
+
+    // Initialiser Firebase
+    try {
+        if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+            
+            // Activer la persistance offline
+            firebase.firestore().enablePersistence()
+                .then(() => {
+                    console.log('Firebase: Persistance offline activée');
+                })
+                .catch((err) => {
+                    console.log('Firebase: Erreur persistance', err);
+                });
+        }
+    } catch (error) {
+        console.error('Erreur initialisation Firebase:', error);
+    }
+
+    const db = firebase.firestore();
+    const auth = firebase.auth();
+    const storage = firebase.storage();
+
+    // Variables globales
+    let articles = [];
+    let ventes = [];
+    let depenses = [];
+    let reservations = [];
+    let archives = [];
+    let today = new Date().toLocaleDateString('fr-FR');
+    let currentMonth = new Date().getMonth() + 1 + '-' + new Date().getFullYear();
+    let selectedImage = null;
+    let currentReservationId = null;
+    let currentUser = null;
+    let userRole = null;
+    let userData = null;
+    let userPermissions = [];
+
+    // Rôles et permissions hiérarchiques
+    const ROLES = {
+        VENDEUR: 'vendeur',
+        GERANT: 'gerant', 
+        ADMIN: 'admin',
+        SUPER_ADMIN: 'super_admin'
+    };
+
+    // Permissions détaillées par rôle
+    const PERMISSIONS = {
+        [ROLES.VENDEUR]: [
+            'view_dashboard',
+            'view_profile',
+            'add_sales',
+            'view_own_sales',
+            'view_stock',
+            'view_products'
+        ],
+        
+        [ROLES.GERANT]: [
+            'view_dashboard',
+            'view_profile', 
+            'add_sales',
+            'view_all_sales',
+            'view_stock',
+            'view_products',
+            'add_articles',
+            'edit_articles',
+            'delete_articles',
+            'manage_reservations',
+            'view_reports',
+            'export_reports',
+            'manage_expenses'
+        ],
+        
+        [ROLES.ADMIN]: [
+            'view_dashboard',
+            'view_profile',
+            'add_sales',
+            'view_all_sales', 
+            'view_stock',
+            'view_products',
+            'add_articles',
+            'edit_articles',
+            'delete_articles',
+            'manage_reservations',
+            'view_reports',
+            'export_reports',
+            'manage_expenses',
+            'view_archives',
+            'manage_users',
+            'view_audit_logs',
+            'system_settings'
+        ],
+        
+        [ROLES.SUPER_ADMIN]: [
+            'view_dashboard',
+            'view_profile',
+            'add_sales',
+            'view_all_sales',
+            'view_stock', 
+            'view_products',
+            'add_articles',
+            'edit_articles',
+            'delete_articles',
+            'manage_reservations',
+            'view_reports',
+            'export_reports',
+            'manage_expenses',
+            'view_archives',
+            'manage_users',
+            'view_audit_logs',
+            'system_settings',
+            'reset_app',
+            'manage_roles',
+            'view_system_logs'
+        ]
+    };
+
+    // Matricules de sécurité
+    const MATRICULES = {
+        [ROLES.VENDEUR]: "2024VENDEUR",
+        [ROLES.GERANT]: "2024GERANT", 
+        [ROLES.ADMIN]: "2024ADMIN",
+        [ROLES.SUPER_ADMIN]: "2024SUPERADMIN"
+    };
+
+    // ==================== INITIALISATION ====================
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('🚀 Initialisation TheoVêt...');
+        initializeAuth();
+        setupEventListeners();
+        checkPreviousSession();
+    });
+
+    function initializeAuth() {
+        auth.onAuthStateChanged(async (user) => {
+            console.log('🔐 État auth:', user ? `${user.email}` : 'Déconnecté');
+            
+            if (user) {
+                currentUser = user;
+                await loadUserData(user.uid);
+            } else {
+                showLogin();
+            }
+        });
+    }
+
+    function setupEventListeners() {
+        // Upload d'image
+        const uploadImage = document.getElementById('uploadImage');
+        if (uploadImage) {
+            uploadImage.addEventListener('change', handleImageUpload);
+        }
+        
+        // Auto-remplissage des prix
+        setupAutoPriceFill();
+        
+        // Touche Entrée pour les formulaires
+        setupEnterKeyListeners();
+        
+        // Gestionnaire hors ligne
+        setupOnlineOfflineHandler();
+        
+        // Fermeture des modals
+        setupModalCloseHandlers();
+    }
+
+    function setupAutoPriceFill() {
+        // Auto-remplissage du prix de vente
+        const articleVente = document.getElementById('articleVente');
+        if (articleVente) {
+            articleVente.addEventListener('change', function() {
+                if (this.value !== '') {
+                    const prix = this.options[this.selectedIndex].getAttribute('data-prix');
+                    document.getElementById('prixVente').value = prix;
+                    document.getElementById('montantVerse').value = prix;
+                    updateMontantVerse();
+                }
+            });
+        }
+        
+        // Auto-remplissage du prix de réservation
+        const articleReservation = document.getElementById('articleReservation');
+        if (articleReservation) {
+            articleReservation.addEventListener('change', function() {
+                if (this.value !== '') {
+                    const prix = this.options[this.selectedIndex].getAttribute('data-prix');
+                    document.getElementById('prixReservation').value = prix;
+                    document.getElementById('montantVerseReservation').value = 0;
+                }
+            });
+        }
+        
+        // Calcul automatique du montant versé
+        const quantiteVente = document.getElementById('quantiteVente');
+        const prixVente = document.getElementById('prixVente');
+        if (quantiteVente && prixVente) {
+            quantiteVente.addEventListener('input', updateMontantVerse);
+            prixVente.addEventListener('input', updateMontantVerse);
+        }
+    }
+
+    function updateMontantVerse() {
+        const quantite = parseInt(document.getElementById('quantiteVente').value) || 0;
+        const prix = parseFloat(document.getElementById('prixVente').value) || 0;
+        const total = quantite * prix;
+        
+        if (total > 0) {
+            document.getElementById('montantVerse').value = total;
+        }
+    }
+
+    function setupEnterKeyListeners() {
+        const setupEnter = (element, action) => {
+            if (element) {
+                element.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') action();
+                });
+            }
+        };
+        
+        setupEnter(document.getElementById('loginEmail'), login);
+        setupEnter(document.getElementById('loginPassword'), login);
+        setupEnter(document.getElementById('registerEmail'), register);
+        setupEnter(document.getElementById('registerPassword'), register);
+    }
+
+    function setupOnlineOfflineHandler() {
+        window.addEventListener('online', () => {
+            showAlert('✅ Connexion rétablie', 'success');
+            if (currentUser) loadAllData();
+        });
+        
+        window.addEventListener('offline', () => {
+            showAlert('⚠️ Mode hors ligne - Les données peuvent ne pas être à jour', 'warning');
+        });
+    }
+
+    function setupModalCloseHandlers() {
+        // Fermer les modals en cliquant à l'extérieur
+        window.addEventListener('click', (e) => {
+            const modals = document.querySelectorAll('.modal');
+            modals.forEach(modal => {
+                if (e.target === modal) {
+                    modal.style.display = 'none';
+                }
+            });
+        });
+        
+        // Fermer avec la touche Échap
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                const modals = document.querySelectorAll('.modal');
+                modals.forEach(modal => {
+                    modal.style.display = 'none';
+                });
+            }
+        });
+    }
+
+    function checkPreviousSession() {
+        const session = localStorage.getItem('theovet_session');
+        if (session) {
+            console.log('📁 Session précédente trouvée');
+            try {
+                const sessionData = JSON.parse(session);
+                if (Date.now() - sessionData.timestamp < 24 * 60 * 60 * 1000) { // 24 heures
+                    document.getElementById('loginEmail').value = sessionData.email;
+                }
+            } catch (e) {
+                console.log('Session invalide');
+            }
+        }
+    }
+
+    function handleImageUpload(e) {
+        const file = e.target.files[0];
+        if (file) {
+            if (file.size > 5 * 1024 * 1024) {
+                showAlert("Image trop volumineuse (max 5MB)", "danger");
+                return;
+            }
+            
+            if (!file.type.startsWith('image/')) {
+                showAlert("Veuillez sélectionner une image valide", "danger");
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                selectedImage = e.target.result;
+                document.getElementById('imagePreview').innerHTML = `
+                    <img src="${e.target.result}" alt="Aperçu" style="max-width: 100%; max-height: 180px; border-radius: 4px;">
+                    <div style="position: absolute; top: 5px; right: 5px;">
+                        <button class="btn btn-sm btn-danger" onclick="removeImage()" style="padding: 2px 6px;">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                `;
+            };
+            reader.onerror = function() {
+                showAlert("Erreur lors de la lecture de l'image", "danger");
+            };
+            reader.readAsDataURL(file);
+        }
+    }
+
+    function removeImage() {
+        selectedImage = null;
+        document.getElementById('imagePreview').innerHTML = `
+            <div class="image-preview-placeholder">
+                <i class="fas fa-image"></i>
+                <p>Aucune image sélectionnée</p>
+            </div>
+        `;
+        document.getElementById('uploadImage').value = '';
+    }
+
+    // ==================== AUTHENTIFICATION ====================
+    function showLogin() {
+        document.getElementById('authContainer').style.display = 'flex';
+        document.getElementById('registerContainer').style.display = 'none';
+        document.getElementById('mainApp').style.display = 'none';
+        resetAuthFields();
+    }
+
+    function showRegisterAccess() {
+        document.getElementById('registerAccessModal').style.display = 'flex';
+        document.getElementById('registerAccessPassword').value = '';
+        document.getElementById('registerAccessPassword').focus();
+    }
+
+    function verifyRegisterAccess() {
+        const accessPassword = document.getElementById('registerAccessPassword').value;
+        const validPassword = "Mpiana33"; // Mot de passe d'autorisation
+        
+        if (accessPassword === validPassword) {
+            document.getElementById('registerAccessModal').style.display = 'none';
+            showRegister();
+        } else {
+            showAlert("❌ Mot de passe d'autorisation incorrect", "danger");
+            document.getElementById('registerAccessPassword').value = '';
+            document.getElementById('registerAccessPassword').focus();
+        }
+    }
+
+    function cancelRegisterAccess() {
+        document.getElementById('registerAccessModal').style.display = 'none';
+        showLogin();
+    }
+
+    function showRegister() {
+        document.getElementById('authContainer').style.display = 'none';
+        document.getElementById('registerContainer').style.display = 'flex';
+        document.getElementById('mainApp').style.display = 'none';
+        document.getElementById('registerAccessModal').style.display = 'none';
+    }
+
+    function showForgotPassword() {
+        const email = prompt('📧 Entrez votre email pour réinitialiser le mot de passe:');
+        if (email && validateEmail(email)) {
+            sendPasswordReset(email);
+        } else if (email) {
+            showAlert('Email invalide', 'danger');
+        }
+    }
+
+    async function sendPasswordReset(email) {
+        try {
+            await auth.sendPasswordResetEmail(email);
+            showAlert('📧 Email de réinitialisation envoyé! Vérifiez votre boîte de réception.', 'success');
+        } catch (error) {
+            handleAuthError(error);
+        }
+    }
+
+    async function login() {
+        const email = document.getElementById('loginEmail').value.trim();
+        const password = document.getElementById('loginPassword').value;
+
+        if (!validateLoginForm(email, password)) return;
+
+        try {
+            showLoading(true, 'Connexion en cours...');
+            const userCredential = await auth.signInWithEmailAndPassword(email, password);
+            
+            // Sauvegarder la session
+            localStorage.setItem('theovet_session', JSON.stringify({
+                email: userCredential.user.email,
+                timestamp: Date.now()
+            }));
+            
+            await logSecurityEvent('connexion_reussie', email);
+            showAlert('✅ Connexion réussie! Chargement des données...', 'success');
+            
+        } catch (error) {
+            await logSecurityEvent('connexion_echouee', email);
+            handleAuthError(error);
+        } finally {
+            showLoading(false);
+        }
+    }
+
+    async function register() {
+        const email = document.getElementById('registerEmail').value.trim();
+        const password = document.getElementById('registerPassword').value;
+        const name = document.getElementById('registerName').value.trim();
+        const role = document.getElementById('registerRole').value;
+
+        if (!validateRegisterForm(email, password, name)) return;
+
+        try {
+            showLoading(true, 'Création du compte...');
+            const userCredential = await auth.createUserWithEmailAndPassword(email, password);
+            
+            await db.collection('users').doc(userCredential.user.uid).set({
+                name: name,
+                email: email,
+                role: role,
+                isActive: true,
+                createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                lastLogin: firebase.firestore.FieldValue.serverTimestamp(),
+                loginCount: 1
+            });
+
+            await logSecurityEvent('compte_cree', `${email} (${role})`);
+            showAlert('✅ Compte créé avec succès! Vous pouvez maintenant vous connecter.', 'success');
+            showLogin();
+            
+        } catch (error) {
+            await logSecurityEvent('erreur_creation_compte', email);
+            handleAuthError(error);
+        } finally {
+            showLoading(false);
+        }
+    }
+
+    async function logout() {
+        try {
+            if (currentUser) {
+                await logSecurityEvent('deconnexion', currentUser.email);
+            }
+            await auth.signOut();
+            localStorage.removeItem('theovet_session');
+            currentUser = null;
+            userData = null;
+            userRole = null;
+            showAlert('👋 Déconnexion réussie', 'success');
+            showLogin();
+        } catch (error) {
+            console.error('Erreur déconnexion:', error);
+            showAlert('Erreur lors de la déconnexion', 'danger');
+        }
+    }
+
+    function validateLoginForm(email, password) {
+        if (!email || !password) {
+            showAlert('Veuillez remplir tous les champs', 'warning');
+            return false;
+        }
+        if (!validateEmail(email)) {
+            showAlert('Format d\'email invalide', 'danger');
+            return false;
+        }
+        return true;
+    }
+
+    function validateRegisterForm(email, password, name) {
+        if (!email || !password || !name) {
+            showAlert('Tous les champs sont requis', 'warning');
+            return false;
+        }
+        if (!validateEmail(email)) {
+            showAlert('Format d\'email invalide', 'danger');
+            return false;
+        }
+        if (password.length < 6) {
+            showAlert('Le mot de passe doit contenir au moins 6 caractères', 'danger');
+            return false;
+        }
+        if (name.length < 2) {
+            showAlert('Le nom doit contenir au moins 2 caractères', 'danger');
+            return false;
+        }
+        return true;
+    }
+
+    function validateEmail(email) {
+        const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        return re.test(email);
+    }
+
+    function resetAuthFields() {
+        document.getElementById('loginEmail').value = '';
+        document.getElementById('loginPassword').value = '';
+    }
+
+    // ==================== GESTION UTILISATEUR ====================
+    async function loadUserData(uid) {
+        try {
+            showLoading(true, 'Chargement du profil...');
+            const userDoc = await db.collection('users').doc(uid).get();
+            
+            if (userDoc.exists) {
+                userData = userDoc.data();
+                userRole = userData.role;
+                userPermissions = PERMISSIONS[userRole] || [];
+                
+                if (userData.isActive === false) {
+                    showAlert('❌ Compte désactivé. Contactez l\'administrateur.', 'danger');
+                    await logout();
+                    return;
+                }
+                
+                await updateUserLoginInfo(uid);
+                setupUserInterface();
+                await loadAllData();
+                
+            } else {
+                throw new Error('Profil non trouvé dans la base de données');
+            }
+        } catch (error) {
+            console.error('Erreur chargement utilisateur:', error);
+            showAlert('❌ Erreur lors du chargement du profil', 'danger');
+            await logout();
+        } finally {
+            showLoading(false);
+        }
+    }
+
+    async function updateUserLoginInfo(uid) {
+        try {
+            await db.collection('users').doc(uid).update({
+                lastLogin: firebase.firestore.FieldValue.serverTimestamp(),
+                loginCount: firebase.firestore.FieldValue.increment(1)
+            });
+        } catch (error) {
+            console.error('Erreur mise à jour info connexion:', error);
+        }
+    }
+
+    function setupUserInterface() {
+        document.getElementById('userName').textContent = userData.name;
+        document.getElementById('userRole').textContent = userRole;
+        
+        // Ajouter la classe de badge
+        const roleElement = document.getElementById('userRole');
+        roleElement.className = `user-role badge-${userRole}`;
+        
+        showMainApp();
+        setupPermissions();
+    }
+
+    function showMainApp() {
+        document.getElementById('authContainer').style.display = 'none';
+        document.getElementById('registerContainer').style.display = 'none';
+        document.getElementById('mainApp').style.display = 'block';
+        
+        // Initialiser le premier onglet
+        showTab('dashboard');
+    }
+
+    // ==================== PERMISSIONS ====================
+    function setupPermissions() {
+        if (!userRole) return;
+        
+        setupTabPermissions();
+        setupButtonPermissions();
+        setupActionPermissions();
+        updateUIWithPermissions();
+    }
+
+    function setupTabPermissions() {
+        const tabPermissions = {
+            'dashboard': 'view_dashboard',
+            'add-article': 'add_articles',
+            'sales': 'add_sales',
+            'reservations': 'manage_reservations',
+            'stock': 'view_stock',
+            'reports': 'view_reports',
+            'archives': 'view_archives'
+        };
+
+        Object.entries(tabPermissions).forEach(([tabId, permission]) => {
+            const tabButton = document.querySelector(`.tab-button[onclick="showTab('${tabId}')"]`);
+            if (tabButton) {
+                if (hasPermission(permission)) {
+                    tabButton.style.display = 'flex';
+                } else {
+                    tabButton.style.display = 'none';
+                }
+            }
+        });
+    }
+
+    function setupButtonPermissions() {
+        const buttonPermissions = {
+            'reinitialiserApplication': 'reset_app',
+            'manageUsers': 'manage_users',
+            'viewAuditLogs': 'view_audit_logs'
+        };
+
+        Object.entries(buttonPermissions).forEach(([buttonId, permission]) => {
+            const button = document.querySelector(`[onclick="${buttonId}()"]`);
+            if (button) {
+                button.style.display = hasPermission(permission) ? 'block' : 'none';
+            }
+        });
+    }
+
+    function setupActionPermissions() {
+        // Les actions seront masquées dynamiquement lors de l'affichage des données
+    }
+
+    function updateUIWithPermissions() {
+        // Masquer/montrer les éléments en fonction des permissions
+        const elementsToCheck = [
+            { selector: '#addArticleBtn', permission: 'add_articles' },
+            { selector: '.btn-danger', permission: 'delete_articles' },
+            { selector: '[onclick*="finaliserReservation"]', permission: 'manage_reservations' },
+            { selector: '[onclick*="annulerReservation"]', permission: 'manage_reservations' }
+        ];
+
+        elementsToCheck.forEach(item => {
+            const elements = document.querySelectorAll(item.selector);
+            elements.forEach(element => {
+                if (!hasPermission(item.permission)) {
+                    element.style.display = 'none';
+                }
+            });
+        });
+    }
+
+    function hasPermission(permission) {
+        return userPermissions.includes(permission);
+    }
+
+    function hasPermissionForAction(action) {
+        if (!action) return true;
+        
+        if (action.includes('supprimerArticle') && !hasPermission('delete_articles')) return false;
+        if (action.includes('finaliserReservation') && !hasPermission('manage_reservations')) return false;
+        if (action.includes('annulerReservation') && !hasPermission('manage_reservations')) return false;
+        if (action.includes('reinitialiserApplication') && !hasPermission('reset_app')) return false;
+        
+        return true;
+    }
+
+    function checkPermission(permission, actionName = 'cette action') {
+        if (!hasPermission(permission)) {
+            showAlert(`❌ Permission refusée pour ${actionName}`, 'danger');
+            return false;
+        }
+        return true;
+    }
+
+    // ==================== GESTION DES DONNÉES ====================
+    async function loadAllData() {
+        try {
+            showLoading(true, 'Chargement des données...');
+            
+            await Promise.all([
+                loadArticles(),
+                loadVentes(),
+                loadDepenses(),
+                loadReservations(),
+                loadArchives()
+            ]);
+
+            updateInterface();
+            showAlert('✅ Données chargées avec succès', 'success');
+
+        } catch (error) {
+            console.error('Erreur chargement données:', error);
+            showAlert('❌ Erreur lors du chargement des données', 'danger');
+        } finally {
+            showLoading(false);
+        }
+    }
+
+    async function loadArticles() {
+        try {
+            const articlesSnapshot = await db.collection('articles')
+                .orderBy('createdAt', 'desc')
+                .get();
+            articles = articlesSnapshot.docs.map(doc => ({ 
+                id: doc.id, 
+                ...doc.data(),
+                // Assurer que les nombres sont bien des nombres
+                prixConstant: Number(doc.data().prixConstant) || 0,
+                prixPersonnalise: doc.data().prixPersonnalise ? Number(doc.data().prixPersonnalise) : null,
+                quantite: Number(doc.data().quantite) || 0
+            }));
+        } catch (error) {
+            console.error('Erreur chargement articles:', error);
+            throw error;
+        }
+    }
+
+    async function loadVentes() {
+        try {
+            const todayStart = new Date();
+            todayStart.setHours(0, 0, 0, 0);
+            
+            const ventesSnapshot = await db.collection('ventes')
+                .where('timestamp', '>=', todayStart)
+                .orderBy('timestamp', 'desc')
+                .get();
+            ventes = ventesSnapshot.docs.map(doc => ({ 
+                id: doc.id, 
+                ...doc.data(),
+                quantite: Number(doc.data().quantite) || 0,
+                prixUnitaire: Number(doc.data().prixUnitaire) || 0,
+                total: Number(doc.data().total) || 0,
+                montantVerse: Number(doc.data().montantVerse) || 0,
+                resteAPayer: Number(doc.data().resteAPayer) || 0
+            }));
+        } catch (error) {
+            console.error('Erreur chargement ventes:', error);
+            throw error;
+        }
+    }
+
+    async function loadDepenses() {
+        try {
+            const monthStart = new Date();
+            monthStart.setDate(1);
+            monthStart.setHours(0, 0, 0, 0);
+            
+            const depensesSnapshot = await db.collection('depenses')
+                .where('timestamp', '>=', monthStart)
+                .orderBy('timestamp', 'desc')
+                .get();
+            depenses = depensesSnapshot.docs.map(doc => ({ 
+                id: doc.id, 
+                ...doc.data(),
+                montant: Number(doc.data().montant) || 0
+            }));
+        } catch (error) {
+            console.error('Erreur chargement dépenses:', error);
+            throw error;
+        }
+    }
+
+    async function loadReservations() {
+        try {
+            const reservationsSnapshot = await db.collection('reservations')
+                .orderBy('timestamp', 'desc')
+                .get();
+            reservations = reservationsSnapshot.docs.map(doc => ({ 
+                id: doc.id, 
+                ...doc.data(),
+                quantite: Number(doc.data().quantite) || 0,
+                prixUnitaire: Number(doc.data().prixUnitaire) || 0,
+                total: Number(doc.data().total) || 0,
+                montantVerse: Number(doc.data().montantVerse) || 0,
+                resteAPayer: Number(doc.data().resteAPayer) || 0
+            }));
+        } catch (error) {
+            console.error('Erreur chargement réservations:', error);
+            throw error;
+        }
+    }
+
+    async function loadArchives() {
+        try {
+            const thirtyDaysAgo = new Date();
+            thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+            
+            const archivesSnapshot = await db.collection('archives')
+                .where('timestamp', '>=', thirtyDaysAgo)
+                .orderBy('timestamp', 'desc')
+                .get();
+            archives = archivesSnapshot.docs.map(doc => ({ 
+                id: doc.id, 
+                ...doc.data(),
+                quantite: Number(doc.data().quantite) || 0,
+                prixUnitaire: Number(doc.data().prixUnitaire) || 0,
+                total: Number(doc.data().total) || 0,
+                montantVerse: Number(doc.data().montantVerse) || 0
+            }));
+        } catch (error) {
+            console.error('Erreur chargement archives:', error);
+            throw error;
+        }
+    }
+
+    function updateInterface() {
+        updateDashboard();
+        afficherStock();
+        remplirSelecteurs();
+        afficherRapport();
+        afficherDepenses();
+        afficherVentesRecentes();
+        afficherDepensesRecentes();
+        afficherReservations();
+        afficherArchives();
+    }
+
+    function updateDashboard() {
+        // Calcul de la valeur du stock
+        const valeurStock = articles.reduce((total, article) => {
+            const prix = article.prixPersonnalise || article.prixConstant;
+            return total + (prix * article.quantite);
+        }, 0);
+        
+        // Calcul du total des articles
+        const totalArticles = articles.reduce((total, article) => total + article.quantite, 0);
+        
+        // Calcul des ventes d'aujourd'hui
+        const ventesAujourdhui = ventes.reduce((total, vente) => total + vente.montantVerse, 0);
+        
+        // Calcul du nombre de réservations actives
+        const reservationsCount = reservations.length;
+
+        // Mise à jour des éléments du tableau de bord
+        document.getElementById('valeurStock').textContent = formatCurrency(valeurStock);
+        document.getElementById('totalArticles').textContent = totalArticles.toLocaleString();
+        document.getElementById('ventesAujourdhui').textContent = formatCurrency(ventesAujourdhui);
+        document.getElementById('reservationsCount').textContent = reservationsCount;
+        
+        // Mise à jour des tendances
+        updateDashboardTrends();
+    }
+
+    function updateDashboardTrends() {
+        // Calculer les tendances par rapport à hier
+        const hierVentes = ventes.length > 5 ? ventes.reduce((total, vente, index) => {
+            return index < 5 ? total + vente.montantVerse : total;
+        }, 0) : 0;
+        
+        const aujourdhuiVentes = ventes.reduce((total, vente) => total + vente.montantVerse, 0);
+        
+        const trendVentes = aujourdhuiVentes > hierVentes ? 'up' : 'down';
+        const trendTextVentes = aujourdhuiVentes > hierVentes ? 'En hausse' : 'En baisse';
+        
+        document.getElementById('salesTrend').innerHTML = `
+            <i class="fas fa-chart-bar trend-${trendVentes}"></i> 
+            <span>${trendTextVentes}</span>
+        `;
+    }
+
+    function formatCurrency(amount) {
+        return new Intl.NumberFormat('fr-FR', {
+            style: 'currency',
+            currency: 'XOF',
+            minimumFractionDigits: 0
+        }).format(amount);
+    }
+
+    // ==================== GESTION ARTICLES ====================
+    async function ajouterArticle() {
+        if (!checkPermission('add_articles', 'ajouter un article')) return;
+
+        const nom = document.getElementById("nom").value.trim();
+        const type = document.getElementById("type").value;
+        const prixConstant = parseFloat(document.getElementById("prixConstant").value);
+        const prixPersonnaliseInput = document.getElementById("prixPersonnalise").value;
+        const prixPersonnalise = prixPersonnaliseInput ? parseFloat(prixPersonnaliseInput) : null;
+        const quantite = parseInt(document.getElementById("quantite").value);
+        const description = document.getElementById("description").value.trim();
+
+        if (!validateArticleForm(nom, type, prixConstant, quantite)) return;
+
+        try {
+            showLoading(true, 'Ajout de l\'article...');
+
+            let imageUrl = null;
+            if (selectedImage) {
+                imageUrl = await uploadImage(selectedImage, `articles/${Date.now()}_${nom.replace(/\s+/g, '_')}`);
+            }
+
+            const articleData = {
+                nom, 
+                type, 
+                prixConstant, 
+                prixPersonnalise, 
+                quantite, 
+                description, 
+                image: imageUrl,
+                createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                createdBy: currentUser.uid,
+                createdByName: userData.name,
+                lastUpdated: firebase.firestore.FieldValue.serverTimestamp()
+            };
+
+            await db.collection('articles').add(articleData);
+            await logOperation('ajout_article', `Ajout: ${nom}`, articleData);
+            
+            showAlert(`✅ Article "${nom}" ajouté avec succès`, 'success');
+            resetArticleForm();
+            await loadAllData();
+
+        } catch (error) {
+            console.error('Erreur ajout article:', error);
+            showAlert('❌ Erreur lors de l\'ajout de l\'article', 'danger');
+        } finally {
+            showLoading(false);
+        }
+    }
+
+    function validateArticleForm(nom, type, prixConstant, quantite) {
+        if (!nom) {
+            showAlert("Le nom de l'article est requis", "danger");
+            return false;
+        }
+        
+        if (!type) {
+            showAlert("Veuillez sélectionner un type", "danger");
+            return false;
+        }
+        
+        if (isNaN(prixConstant) || prixConstant <= 0) {
+            showAlert("Le prix constant doit être un nombre positif", "danger");
+            return false;
+        }
+        
+        if (isNaN(quantite) || quantite < 0) {
+            showAlert("La quantité doit être un nombre positif", "danger");
+            return false;
+        }
+        
+        return true;
+    }
+
+    function resetArticleForm() {
+        document.getElementById("nom").value = "";
+        document.getElementById("type").value = "";
+        document.getElementById("prixConstant").value = "";
+        document.getElementById("prixPersonnalise").value = "";
+        document.getElementById("quantite").value = "";
+        document.getElementById("description").value = "";
+        removeImage();
+    }
+
+    function afficherStock() {
+        const tbody = document.querySelector("#tableStock tbody");
+        const emptyState = document.getElementById('emptyStock');
+        
+        if (!tbody) return;
+        
+        if (articles.length === 0) {
+            if (emptyState) emptyState.style.display = 'block';
+            if (document.getElementById('totalStockValue')) {
+                document.getElementById('totalStockValue').textContent = '0';
+            }
+            tbody.innerHTML = '';
+            return;
+        }
+        
+        if (emptyState) emptyState.style.display = 'none';
+        tbody.innerHTML = "";
+        
+        let totalStockValue = 0;
+        
+        articles.forEach((article) => {
+            const prixVente = article.prixPersonnalise || article.prixConstant;
+            const valeurArticle = prixVente * article.quantite;
+            totalStockValue += valeurArticle;
+            
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+                <td>
+                    <div class="article-with-image">
+                        ${article.image ? 
+                            `<img src="${article.image}" alt="${article.nom}" class="article-image-small" onerror="this.style.display='none'">` : 
+                            `<div class="article-image-placeholder"><i class="fas fa-tshirt"></i></div>`
+                        }
+                        <div>
+                            <div style="font-weight:600;">${article.nom}</div>
+                            ${article.description ? `<div style="font-size:0.8rem; color:#95a5a6;">${article.description}</div>` : ''}
+                        </div>
+                    </div>
+                </td>
+                <td>${article.type}</td>
+                <td>${formatCurrency(article.prixConstant)}</td>
+                <td>${formatCurrency(prixVente)}</td>
+                <td>
+                    <span class="${article.quantite < 10 ? 'text-danger' : article.quantite < 20 ? 'text-warning' : ''}">
+                        ${article.quantite}
+                    </span>
+                </td>
+                <td>${formatCurrency(valeurArticle)}</td>
+                <td class="action-buttons">
+                    ${hasPermission('delete_articles') ? `
+                        <button class="btn btn-sm btn-danger" onclick="supprimerArticle('${article.id}')">
+                            <i class="fas fa-trash"></i> Supprimer
+                        </button>
+                    ` : ''}
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+
+        if (document.getElementById('totalStockValue')) {
+            document.getElementById('totalStockValue').textContent = formatCurrency(totalStockValue);
+        }
+    }
+
+    async function supprimerArticle(articleId) {
+        if (!checkPermission('delete_articles', 'supprimer un article')) return;
+        
+        const article = articles.find(a => a.id === articleId);
+        if (!article) {
+            showAlert('Article non trouvé', 'danger');
+            return;
+        }
+
+        if (!confirm(`Êtes-vous sûr de vouloir supprimer l'article "${article.nom}" ? Cette action est irréversible.`)) {
+            return;
+        }
+
+        try {
+            showLoading(true, 'Suppression en cours...');
+            await db.collection('articles').doc(articleId).delete();
+            await logOperation('suppression_article', `Suppression: ${article.nom}`, article);
+            showAlert('✅ Article supprimé avec succès', 'success');
+            await loadAllData();
+        } catch (error) {
+            console.error('Erreur suppression:', error);
+            showAlert('❌ Erreur lors de la suppression de l\'article', 'danger');
+        } finally {
+            showLoading(false);
+        }
+    }
+
+    function filtrerStock() {
+        filterTable('searchStock', 'tableStock');
+    }
+
+    // ==================== VENTES ====================
+    async function vendreArticle() {
+        if (!checkAuth()) return;
+
+        const index = document.getElementById("articleVente").value;
+        const quantiteVendue = parseInt(document.getElementById("quantiteVente").value);
+        const prixVente = parseFloat(document.getElementById("prixVente").value);
+        const montantVerse = parseFloat(document.getElementById("montantVerse").value);
+        const vendeur = document.getElementById("vendeur").value.trim();
+        
+        if (!validateVente(index, quantiteVendue, prixVente, montantVerse, vendeur)) return;
+
+        const article = articles[index];
+        const totalVente = quantiteVendue * prixVente;
+        const resteAPayer = totalVente - montantVerse;
+
+        try {
+            showLoading(true, 'Enregistrement de la vente...');
+
+            // Vérifier à nouveau le stock (au cas où il aurait changé)
+            const articleRef = db.collection('articles').doc(article.id);
+            const articleDoc = await articleRef.get();
+            const currentStock = articleDoc.data().quantite;
+
+            if (quantiteVendue > currentStock) {
+                showAlert(`❌ Stock insuffisant. Il ne reste que ${currentStock} unité(s) disponible(s).`, 'danger');
+                return;
+            }
+
+            // Mettre à jour stock
+            await articleRef.update({
+                quantite: currentStock - quantiteVendue
+            });
+
+            const venteData = {
+                nom: article.nom,
+                quantite: quantiteVendue,
+                prixUnitaire: prixVente,
+                total: totalVente,
+                montantVerse: montantVerse,
+                resteAPayer: resteAPayer,
+                vendeur: vendeur,
+                date: today,
+                heure: new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }),
+                timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+                user: currentUser.uid,
+                userName: userData.name,
+                articleId: article.id
+            };
+
+            await db.collection('ventes').add(venteData);
+            await logOperation('vente', `Vente: ${quantiteVendue} ${article.nom}`, venteData);
+
+            // Archiver la vente
+            const archiveData = {
+                ...venteData,
+                type: 'vente'
+            };
+            await db.collection('archives').add(archiveData);
+
+            showAlert(`✅ Vente enregistrée: ${quantiteVendue} ${article.nom} pour ${formatCurrency(totalVente)}`, 'success');
+            resetVenteForm();
+            await loadAllData();
+
+        } catch (error) {
+            console.error('Erreur vente:', error);
+            showAlert('❌ Erreur lors de l\'enregistrement de la vente', 'danger');
+        } finally {
+            showLoading(false);
+        }
+    }
+
+    function validateVente(index, quantite, prix, montantVerse, vendeur) {
+        if (index === '') {
+            showAlert("Veuillez sélectionner un article", "danger");
+            return false;
+        }
+        
+        const article = articles[index];
+        
+        if (isNaN(quantite) || quantite <= 0) {
+            showAlert("La quantité doit être un nombre positif", "danger");
+            return false;
+        }
+        
+        if (quantite > article.quantite) {
+            showAlert(`❌ Stock insuffisant. ${article.quantite} unité(s) disponible(s)`, "danger");
+            return false;
+        }
+
+        if (isNaN(prix) || prix <= 0) {
+            showAlert("Le prix doit être un nombre positif", "danger");
+            return false;
+        }
+
+        if (isNaN(montantVerse) || montantVerse < 0) {
+            showAlert("Le montant versé doit être un nombre positif", "danger");
+            return false;
+        }
+
+        if (!vendeur) {
+            showAlert("Le nom du vendeur est requis", "danger");
+            return false;
+        }
+
+        const total = quantite * prix;
+        if (montantVerse > total) {
+            showAlert("Le montant versé ne peut pas être supérieur au total", "danger");
+            return false;
+        }
+
+        return true;
+    }
+
+    function resetVenteForm() {
+        document.getElementById("quantiteVente").value = "";
+        document.getElementById("prixVente").value = "";
+        document.getElementById("montantVerse").value = "";
+        document.getElementById("vendeur").value = "";
+        remplirSelecteurVente();
+    }
+
+    // ==================== RÉSERVATIONS ====================
+    async function creerReservation() {
+        if (!checkPermission('manage_reservations', 'créer une réservation')) return;
+
+        const client = document.getElementById("clientReservation").value.trim();
+        const telephone = document.getElementById("telephoneReservation").value.trim();
+        const index = document.getElementById("articleReservation").value;
+        const quantite = parseInt(document.getElementById("quantiteReservation").value);
+        const prix = parseFloat(document.getElementById("prixReservation").value);
+        const montantVerse = parseFloat(document.getElementById("montantVerseReservation").value);
+        
+        if (!validateReservation(client, telephone, index, quantite, prix, montantVerse)) return;
+
+        const article = articles[index];
+        const total = quantite * prix;
+        const resteAPayer = total - montantVerse;
+
+        try {
+            showLoading(true, 'Création de la réservation...');
+
+            // Vérifier à nouveau le stock
+            const articleRef = db.collection('articles').doc(article.id);
+            const articleDoc = await articleRef.get();
+            const currentStock = articleDoc.data().quantite;
+
+            if (quantite > currentStock) {
+                showAlert(`❌ Stock insuffisant. ${currentStock} unité(s) disponible(s)`, "danger");
+                return;
+            }
+
+            // Réserver le stock
+            await articleRef.update({
+                quantite: currentStock - quantite
+            });
+
+            const reservationData = {
+                client, 
+                telephone,
+                article: article.nom,
+                articleId: article.id,
+                quantite, 
+                prixUnitaire: prix, 
+                total, 
+                montantVerse, 
+                resteAPayer,
+                dateReservation: today,
+                heureReservation: new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }),
+                timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+                user: currentUser.uid,
+                userName: userData.name,
+                status: 'active'
+            };
+
+            await db.collection('reservations').add(reservationData);
+            await logOperation('reservation', `Réservation: ${client}`, reservationData);
+
+            showAlert(`✅ Réservation créée pour ${client}`, 'success');
+            resetReservationForm();
+            await loadAllData();
+
+        } catch (error) {
+            console.error('Erreur réservation:', error);
+            showAlert('❌ Erreur lors de la création de la réservation', 'danger');
+        } finally {
+            showLoading(false);
+        }
+    }
+
+    function validateReservation(client, telephone, index, quantite, prix, montantVerse) {
+        if (!client) {
+            showAlert("Le nom du client est requis", "danger");
+            return false;
+        }
+        
+        if (!telephone) {
+            showAlert("Le numéro de téléphone est requis", "danger");
+            return false;
+        }
+        
+        if (index === '') {
+            showAlert("Veuillez sélectionner un article", "danger");
+            return false;
+        }
+        
+        const article = articles[index];
+        
+        if (isNaN(quantite) || quantite <= 0) {
+            showAlert("La quantité doit être un nombre positif", "danger");
+            return false;
+        }
+        
+        if (quantite > article.quantite) {
+            showAlert(`❌ Stock insuffisant. ${article.quantite} unité(s) disponible(s)`, "danger");
+            return false;
+        }
+
+        if (isNaN(prix) || prix <= 0) {
+            showAlert("Le prix doit être un nombre positif", "danger");
+            return false;
+        }
+
+        if (isNaN(montantVerse) || montantVerse < 0) {
+            showAlert("Le montant versé doit être un nombre positif", "danger");
+            return false;
+        }
+
+        const total = quantite * prix;
+        if (montantVerse > total) {
+            showAlert("Le montant versé ne peut pas être supérieur au total", "danger");
+            return false;
+        }
+
+        return true;
+    }
+
+    function resetReservationForm() {
+        document.getElementById("clientReservation").value = "";
+        document.getElementById("telephoneReservation").value = "";
+        document.getElementById("quantiteReservation").value = "1";
+        document.getElementById("prixReservation").value = "";
+        document.getElementById("montantVerseReservation").value = "0";
+        remplirSelecteurReservation();
+    }
+
+    function afficherReservations() {
+        const tbody = document.querySelector("#tableReservations tbody");
+        const emptyState = document.getElementById('emptyReservations');
+        
+        if (!tbody) return;
+        
+        if (reservations.length === 0) {
+            if (emptyState) emptyState.style.display = 'block';
+            tbody.innerHTML = '';
+            return;
+        }
+        
+        if (emptyState) emptyState.style.display = 'none';
+        tbody.innerHTML = "";
+        
+        reservations.forEach((reservation) => {
+            const canManage = hasPermission('manage_reservations');
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+                <td>${reservation.client}</td>
+                <td>${reservation.telephone}</td>
+                <td>${reservation.article} (x${reservation.quantite})</td>
+                <td>${formatCurrency(reservation.total)}</td>
+                <td>${formatCurrency(reservation.montantVerse)}</td>
+                <td>${formatCurrency(reservation.resteAPayer)}</td>
+                <td>${reservation.dateReservation}</td>
+                <td class="action-buttons">
+                    ${canManage ? `
+                        <button class="btn btn-sm btn-success" onclick="finaliserReservationModal('${reservation.id}')">
+                            <i class="fas fa-check"></i> Finaliser
+                        </button>
+                        <button class="btn btn-sm btn-danger" onclick="annulerReservation('${reservation.id}')">
+                            <i class="fas fa-times"></i> Annuler
+                        </button>
+                    ` : '<span class="text-muted">Actions non autorisées</span>'}
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function finaliserReservationModal(reservationId) {
+        const reservation = reservations.find(r => r.id === reservationId);
+        if (!reservation) {
+            showAlert('Réservation non trouvée', 'danger');
+            return;
+        }
+        
+        currentReservationId = reservationId;
+        document.getElementById('reservationDetails').innerHTML = `
+            <div style="text-align: left; background: #f8f9fa; padding: 15px; border-radius: 8px; margin: 10px 0;">
+                <p><strong>Client:</strong> ${reservation.client}</p>
+                <p><strong>Téléphone:</strong> ${reservation.telephone}</p>
+                <p><strong>Article:</strong> ${reservation.article} (x${reservation.quantite})</p>
+                <p><strong>Prix unitaire:</strong> ${formatCurrency(reservation.prixUnitaire)}</p>
+                <p><strong>Total:</strong> ${formatCurrency(reservation.total)}</p>
+                <p><strong>Déjà versé:</strong> ${formatCurrency(reservation.montantVerse)}</p>
+                <p><strong>Reste à payer:</strong> ${formatCurrency(reservation.resteAPayer)}</p>
+            </div>
+        `;
+        
+        document.getElementById('montantFinalReservation').value = reservation.total;
+        document.getElementById('finalizeReservationModal').style.display = 'flex';
+    }
+
+    async function finaliserReservation() {
+        if (!currentReservationId) return;
+        
+        const montantFinal = parseFloat(document.getElementById('montantFinalReservation').value);
+        const reservation = reservations.find(r => r.id === currentReservationId);
+        
+        if (!reservation) {
+            showAlert("Réservation non trouvée", "danger");
+            return;
+        }
+
+        if (isNaN(montantFinal) || montantFinal < reservation.montantVerse) {
+            showAlert("Le montant final doit être au moins égal au montant déjà versé", "danger");
+            return;
+        }
+
+        try {
+            showLoading(true, 'Finalisation de la réservation...');
+            
+            // Archiver la réservation
+            const archiveData = {
+                type: "réservation_finalisee",
+                client: reservation.client,
+                telephone: reservation.telephone,
+                article: reservation.article,
+                articleId: reservation.articleId,
+                quantite: reservation.quantite,
+                prixUnitaire: reservation.prixUnitaire,
+                total: reservation.total,
+                montantVerse: montantFinal,
+                vendeur: userData.name,
+                date: today,
+                heure: new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }),
+                timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+                user: currentUser.uid
+            };
+
+            await db.collection('archives').add(archiveData);
+            
+            // Supprimer la réservation
+            await db.collection('reservations').doc(reservation.id).delete();
+            
+            await logOperation('reservation_finalisee', `Réservation finalisée: ${reservation.client}`, reservation);
+
+            showAlert("✅ Réservation finalisée avec succès", 'success');
+            document.getElementById('finalizeReservationModal').style.display = 'none';
+            currentReservationId = null;
+            await loadAllData();
+
+        } catch (error) {
+            console.error('Erreur finalisation:', error);
+            showAlert('❌ Erreur lors de la finalisation de la réservation', 'danger');
+        } finally {
+            showLoading(false);
+        }
+    }
+
+    async function annulerReservation(reservationId) {
+        const reservation = reservations.find(r => r.id === reservationId);
+        if (!reservation) {
+            showAlert('Réservation non trouvée', 'danger');
+            return;
+        }
+        
+        if (!confirm(`Êtes-vous sûr de vouloir annuler la réservation de ${reservation.client} ? Cette action est irréversible.`)) return;
+
+        try {
+            showLoading(true, 'Annulation de la réservation...');
+
+            // Remettre en stock
+            if (reservation.articleId) {
+                const articleRef = db.collection('articles').doc(reservation.articleId);
+                await articleRef.update({
+                    quantite: firebase.firestore.FieldValue.increment(reservation.quantite)
+                });
+            }
+            
+            await db.collection('reservations').doc(reservationId).delete();
+            await logOperation('reservation_annulee', `Réservation annulée: ${reservation.client}`, reservation);
+
+            showAlert("✅ Réservation annulée avec succès", 'success');
+            await loadAllData();
+        } catch (error) {
+            console.error('Erreur annulation:', error);
+            showAlert('❌ Erreur lors de l\'annulation de la réservation', 'danger');
+        } finally {
+            showLoading(false);
+        }
+    }
+
+    function annulerFinalisation() {
+        document.getElementById('finalizeReservationModal').style.display = 'none';
+        currentReservationId = null;
+    }
+
+    function filtrerReservations() {
+        filterTable('searchReservation', 'tableReservations');
+    }
+
+    // ==================== DÉPENSES ====================
+    async function enregistrerDepense() {
+        if (!checkAuth()) return;
+
+        const description = document.getElementById("descriptionDepense").value.trim();
+        const montant = parseFloat(document.getElementById("montantDepense").value);
+        
+        if (!description) {
+            showAlert("La description de la dépense est requise", "danger");
+            return;
+        }
+        
+        if (isNaN(montant) || montant <= 0) {
+            showAlert("Le montant doit être un nombre positif", "danger");
+            return;
+        }
+        
+        try {
+            showLoading(true, 'Enregistrement de la dépense...');
+
+            const depenseData = {
+                description, 
+                montant,
+                date: today,
+                mois: currentMonth,
+                timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+                user: currentUser.uid,
+                userName: userData.name
+            };
+
+            await db.collection('depenses').add(depenseData);
+            await logOperation('depense', `Dépense: ${description}`, depenseData);
+
+            showAlert("✅ Dépense enregistrée avec succès", 'success');
+            document.getElementById("descriptionDepense").value = "";
+            document.getElementById("montantDepense").value = "";
+            await loadAllData();
+
+        } catch (error) {
+            console.error('Erreur dépense:', error);
+            showAlert('❌ Erreur lors de l\'enregistrement de la dépense', 'danger');
+        } finally {
+            showLoading(false);
+        }
+    }
+
+    // ==================== RAPPORTS ====================
+    function afficherRapport() {
+        const tbody = document.querySelector("#tableRapport tbody");
+        const emptyState = document.getElementById('emptyReport');
+        
+        if (!tbody) return;
+        
+        if (ventes.length === 0) {
+            if (emptyState) emptyState.style.display = 'block';
+            resetRapportTotals();
+            tbody.innerHTML = '';
+            return;
+        }
+        
+        if (emptyState) emptyState.style.display = 'none';
+        tbody.innerHTML = "";
+
+        let totalGeneral = 0, totalPerçu = 0, totalAttente = 0;
+
+        ventes.forEach(vente => {
+            const statutPaiement = vente.resteAPayer > 0 ? 
+                `<span class="payment-status payment-partial">Partiel</span>` : 
+                `<span class="payment-status payment-paid">Complet</span>`;
+            
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+                <td>${vente.nom}</td>
+                <td>${formatCurrency(vente.prixUnitaire)}</td>
+                <td>${vente.quantite}</td>
+                <td>${formatCurrency(vente.total)}</td>
+                <td>${formatCurrency(vente.montantVerse)}</td>
+                <td>${formatCurrency(vente.resteAPayer)}</td>
+                <td>${vente.heure}</td>
+                <td>${vente.vendeur}</td>
+                <td>${statutPaiement}</td>
+            `;
+            
+            totalGeneral += vente.total;
+            totalPerçu += vente.montantVerse;
+            totalAttente += vente.resteAPayer;
+            
+            tbody.appendChild(tr);
+        });
+
+        if (document.getElementById("totalJour")) {
+            document.getElementById("totalJour").textContent = formatCurrency(totalGeneral);
+        }
+        if (document.getElementById("totalPerçu")) {
+            document.getElementById("totalPerçu").textContent = formatCurrency(totalPerçu);
+        }
+        if (document.getElementById("totalAttente")) {
+            document.getElementById("totalAttente").textContent = formatCurrency(totalAttente);
+        }
+    }
+
+    function resetRapportTotals() {
+        const elements = ["totalJour", "totalPerçu", "totalAttente"];
+        elements.forEach(id => {
+            const element = document.getElementById(id);
+            if (element) {
+                element.textContent = formatCurrency(0);
+            }
+        });
+    }
+
+    function afficherDepenses() {
+        const tbody = document.querySelector("#tableDepenses tbody");
+        const emptyState = document.getElementById('emptyExpenses');
+        
+        if (!tbody) return;
+        
+        if (depenses.length === 0) {
+            if (emptyState) emptyState.style.display = 'block';
+            if (document.getElementById('totalDepenses')) {
+                document.getElementById('totalDepenses').textContent = formatCurrency(0);
+            }
+            tbody.innerHTML = '';
+            return;
+        }
+        
+        if (emptyState) emptyState.style.display = 'none';
+        tbody.innerHTML = "";
+
+        let total = 0;
+        depenses.forEach(depense => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+                <td>${depense.description}</td>
+                <td>${formatCurrency(depense.montant)}</td>
+                <td>${depense.date}</td>
+            `;
+            total += depense.montant;
+            tbody.appendChild(tr);
+        });
+
+        if (document.getElementById("totalDepenses")) {
+            document.getElementById("totalDepenses").textContent = formatCurrency(total);
+        }
+    }
+
+    function afficherVentesRecentes() {
+        displayRecentData(ventes.slice(0, 5), 'tableRecentSales', 'emptyRecentSales');
+    }
+
+    function afficherDepensesRecentes() {
+        displayRecentData(depenses.slice(0, 5), 'tableRecentExpenses', 'emptyRecentExpenses');
+    }
+
+    function displayRecentData(data, tableId, emptyId) {
+        const tbody = document.querySelector(`#${tableId} tbody`);
+        const emptyState = document.getElementById(emptyId);
+        
+        if (!tbody) return;
+        
+        tbody.innerHTML = "";
+        
+        if (data.length === 0) {
+            if (emptyState) emptyState.style.display = 'block';
+            return;
+        }
+        
+        if (emptyState) emptyState.style.display = 'none';
+        
+        data.forEach(item => {
+            const tr = document.createElement("tr");
+            if (tableId === 'tableRecentSales') {
+                tr.innerHTML = `
+                    <td>${item.nom}</td>
+                    <td>${item.quantite}</td>
+                    <td>${formatCurrency(item.total)}</td>
+                    <td>${item.date}</td>
+                    <td>${item.vendeur}</td>
+                `;
+            } else {
+                tr.innerHTML = `
+                    <td>${item.description}</td>
+                    <td>${formatCurrency(item.montant)}</td>
+                    <td>${item.date}</td>
+                `;
+            }
+            tbody.appendChild(tr);
+        });
+    }
+
+    // ==================== ARCHIVES ====================
+    function afficherArchives() {
+        const tbody = document.querySelector("#tableArchives tbody");
+        const emptyState = document.getElementById('emptyArchives');
+        
+        if (!tbody) return;
+        
+        if (archives.length === 0) {
+            if (emptyState) emptyState.style.display = 'block';
+            tbody.innerHTML = '';
+            return;
+        }
+        
+        if (emptyState) emptyState.style.display = 'none';
+        tbody.innerHTML = "";
+        
+        archives.forEach(archive => {
+            const tr = document.createElement("tr");
+            let content = '';
+            
+            if (archive.type === 'réservation_finalisee') {
+                content = `
+                    <td>${archive.date}</td>
+                    <td>${archive.article}</td>
+                    <td>${archive.quantite}</td>
+                    <td>${formatCurrency(archive.prixUnitaire || 0)}</td>
+                    <td>${formatCurrency(archive.total || 0)}</td>
+                    <td>${archive.vendeur}</td>
+                    <td><span class="status-badge status-active">Réservation</span></td>
+                `;
+            } else {
+                content = `
+                    <td>${archive.date}</td>
+                    <td>${archive.article}</td>
+                    <td>${archive.quantite}</td>
+                    <td>${formatCurrency(archive.prixUnitaire || 0)}</td>
+                    <td>${formatCurrency(archive.total || 0)}</td>
+                    <td>${archive.vendeur}</td>
+                    <td><span class="status-badge status-inactive">${archive.type || 'vente'}</span></td>
+                `;
+            }
+            
+            tr.innerHTML = content;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function filtrerArchives() {
+        filterTable('searchArchives', 'tableArchives');
+    }
+
+    function filtrerParDate() {
+        const dateDebut = document.getElementById('dateDebut').value;
+        const dateFin = document.getElementById('dateFin').value;
+        
+        if (!dateDebut || !dateFin) {
+            showAlert('Veuillez sélectionner une période de dates', 'warning');
+            return;
+        }
+        
+        const debut = new Date(dateDebut);
+        const fin = new Date(dateFin);
+        fin.setHours(23, 59, 59, 999); // Fin de journée
+        
+        const archivesFiltrees = archives.filter(archive => {
+            const archiveDate = archive.timestamp ? 
+                new Date(archive.timestamp.toDate()) : 
+                new Date(archive.date.split('/').reverse().join('-'));
+            
+            return archiveDate >= debut && archiveDate <= fin;
+        });
+        
+        // Afficher les archives filtrées
+        const tbody = document.querySelector("#tableArchives tbody");
+        const emptyState = document.getElementById('emptyArchives');
+        
+        if (!tbody) return;
+        
+        if (archivesFiltrees.length === 0) {
+            if (emptyState) emptyState.style.display = 'block';
+            tbody.innerHTML = '';
+            return;
+        }
+        
+        if (emptyState) emptyState.style.display = 'none';
+        tbody.innerHTML = "";
+        
+        archivesFiltrees.forEach(archive => {
+            const tr = document.createElement("tr");
+            let content = '';
+            
+            if (archive.type === 'réservation_finalisee') {
+                content = `
+                    <td>${archive.date}</td>
+                    <td>${archive.article}</td>
+                    <td>${archive.quantite}</td>
+                    <td>${formatCurrency(archive.prixUnitaire || 0)}</td>
+                    <td>${formatCurrency(archive.total || 0)}</td>
+                    <td>${archive.vendeur}</td>
+                    <td><span class="status-badge status-active">Réservation</span></td>
+                `;
+            } else {
+                content = `
+                    <td>${archive.date}</td>
+                    <td>${archive.article}</td>
+                    <td>${archive.quantite}</td>
+                    <td>${formatCurrency(archive.prixUnitaire || 0)}</td>
+                    <td>${formatCurrency(archive.total || 0)}</td>
+                    <td>${archive.vendeur}</td>
+                    <td><span class="status-badge status-inactive">${archive.type || 'vente'}</span></td>
+                `;
+            }
+            
+            tr.innerHTML = content;
+            tbody.appendChild(tr);
+        });
+    }
+
+    // ==================== FONCTIONS ADMIN ====================
+    async function manageUsers() {
+        if (!checkPermission('manage_users', 'gérer les utilisateurs')) return;
+        
+        try {
+            const usersSnapshot = await db.collection('users').get();
+            const users = usersSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+            
+            let userList = "👥 Gestion des utilisateurs:\n\n";
+            users.forEach(user => {
+                userList += `• ${user.name} (${user.email})\n`;
+                userList += `  Rôle: ${user.role} | Connexions: ${user.loginCount || 0}\n`;
+                userList += `  Créé: ${user.createdAt?.toDate?.().toLocaleDateString('fr-FR')}\n`;
+                userList += "─".repeat(40) + "\n";
+            });
+            
+            alert(userList);
+        } catch (error) {
+            console.error('Erreur gestion utilisateurs:', error);
+            showAlert('❌ Erreur lors de la gestion des utilisateurs', 'danger');
+        }
+    }
+
+    async function viewAuditLogs() {
+        if (!checkPermission('view_audit_logs', 'consulter les logs')) return;
+        
+        try {
+            const logsSnapshot = await db.collection('security_logs')
+                .orderBy('timestamp', 'desc')
+                .limit(20)
+                .get();
+                
+            let logs = "📊 Logs de sécurité:\n\n";
+            logsSnapshot.docs.forEach(doc => {
+                const log = doc.data();
+                logs += `• ${log.timestamp?.toDate?.().toLocaleString('fr-FR')}\n`;
+                logs += `  ${log.type}: ${log.description}\n`;
+                logs += `  ${log.userEmail}\n`;
+                logs += "─".repeat(40) + "\n";
+            });
+            
+            alert(logs);
+        } catch (error) {
+            console.error('Erreur consultation logs:', error);
+            showAlert('❌ Erreur lors de la consultation des logs', 'danger');
+        }
+    }
+
+    // ==================== FONCTIONS UTILITAIRES ====================
+    function checkAuth() {
+        if (!currentUser) {
+            showAlert("❌ Veuillez vous connecter pour accéder à cette fonctionnalité", "danger");
+            showLogin();
+            return false;
+        }
+        return true;
+    }
+
+    async function logSecurityEvent(type, description) {
+        try {
+            await db.collection('security_logs').add({
+                type: type,
+                description: description,
+                user: currentUser ? currentUser.uid : 'anonymous',
+                userEmail: currentUser ? currentUser.email : 'anonymous',
+                timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+                userAgent: navigator.userAgent,
+                ip: 'localhost' // Dans une vraie app, vous récupéreriez l'IP réelle
+            });
+        } catch (error) {
+            console.error('Erreur journalisation sécurité:', error);
+        }
+    }
+
+    async function logOperation(type, description, details = {}) {
+        try {
+            await db.collection('operations').add({
+                type: type,
+                description: description,
+                user: currentUser.uid,
+                userName: userData.name,
+                userRole: userRole,
+                timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+                details: details
+            });
+        } catch (error) {
+            console.error('Erreur journalisation opération:', error);
+        }
+    }
+
+    async function uploadImage(imageData, path) {
+        try {
+            const response = await fetch(imageData);
+            const blob = await response.blob();
+            const ref = storage.ref().child(path);
+            const snapshot = await ref.put(blob);
+            return await snapshot.ref.getDownloadURL();
+        } catch (error) {
+            console.error('Erreur upload image:', error);
+            throw error;
+        }
+    }
+
+    function showTab(tabId) {
+        if (!checkAuth()) return;
+        
+        // Cacher tous les onglets
+        document.querySelectorAll('.tab-content').forEach(tab => {
+            tab.classList.remove('active');
+        });
+        
+        // Désactiver tous les boutons
+        document.querySelectorAll('.tab-button').forEach(button => {
+            button.classList.remove('active');
+        });
+        
+        // Afficher l'onglet sélectionné
+        const targetTab = document.getElementById(tabId);
+        if (targetTab) {
+            targetTab.classList.add('active');
+        }
+        
+        // Activer le bouton correspondant
+        const targetButton = document.querySelector(`.tab-button[onclick="showTab('${tabId}')"]`);
+        if (targetButton) {
+            targetButton.classList.add('active');
+        }
+        
+        // Mettre à jour les données spécifiques à l'onglet
+        switch(tabId) {
+            case 'stock': 
+                afficherStock(); 
+                break;
+            case 'reports': 
+                afficherRapport(); 
+                afficherDepenses(); 
+                break;
+            case 'dashboard': 
+                afficherVentesRecentes(); 
+                afficherDepensesRecentes(); 
+                break;
+            case 'sales': 
+                remplirSelecteurs(); 
+                break;
+            case 'reservations': 
+                afficherReservations(); 
+                remplirSelecteurs(); 
+                break;
+            case 'archives': 
+                afficherArchives(); 
+                break;
+        }
+    }
+
+    function remplirSelecteurs() {
+        remplirSelecteurVente();
+        remplirSelecteurReservation();
+    }
+
+    function remplirSelecteurVente() {
+        const select = document.getElementById("articleVente");
+        if (!select) return;
+        
+        select.innerHTML = "<option value=''>Sélectionner un article</option>";
+        
+        articles.forEach((article, index) => {
+            if (article.quantite > 0) {
+                const prixVente = article.prixPersonnalise || article.prixConstant;
+                const option = document.createElement("option");
+                option.value = index;
+                option.textContent = `${article.nom} (${article.quantite} dispo) - ${formatCurrency(prixVente)}`;
+                option.setAttribute('data-prix', prixVente);
+                select.appendChild(option);
+            }
+        });
+    }
+
+    function remplirSelecteurReservation() {
+        const select = document.getElementById("articleReservation");
+        if (!select) return;
+        
+        select.innerHTML = "<option value=''>Sélectionner un article</option>";
+        
+        articles.forEach((article, index) => {
+            if (article.quantite > 0) {
+                const prixVente = article.prixPersonnalise || article.prixConstant;
+                const option = document.createElement("option");
+                option.value = index;
+                option.textContent = `${article.nom} (${article.quantite} dispo) - ${formatCurrency(prixVente)}`;
+                option.setAttribute('data-prix', prixVente);
+                select.appendChild(option);
+            }
+        });
+    }
+
+    function filterTable(searchId, tableId) {
+        const searchInput = document.getElementById(searchId);
+        const table = document.getElementById(tableId);
+        
+        if (!searchInput || !table) return;
+        
+        const searchTerm = searchInput.value.toLowerCase();
+        const rows = table.querySelectorAll('tbody tr');
+        
+        let visibleCount = 0;
+        
+        rows.forEach(row => {
+            const text = row.textContent.toLowerCase();
+            if (text.includes(searchTerm)) {
+                row.style.display = '';
+                visibleCount++;
+            } else {
+                row.style.display = 'none';
+            }
+        });
+        
+        // Afficher/masquer l'état vide
+        const emptyState = document.getElementById(`empty${tableId.replace('table', '')}`);
+        if (emptyState) {
+            emptyState.style.display = visibleCount === 0 ? 'block' : 'none';
+        }
+    }
+
+    function showAlert(message, type = 'success', duration = 5000) {
+        const alertBox = document.getElementById('alertBox');
+        if (!alertBox) return;
+        
+        const icons = { 
+            success: '✅', 
+            danger: '❌', 
+            warning: '⚠️', 
+            info: 'ℹ️' 
+        };
+        const icon = icons[type] || '💡';
+        
+        alertBox.innerHTML = `
+            <div class="alert alert-${type} show">
+                <span class="alert-icon">${icon}</span>
+                ${message}
+            </div>
+        `;
+        
+        setTimeout(() => {
+            alertBox.innerHTML = '';
+        }, duration);
+    }
+
+    function showLoading(show, message = 'Chargement...') {
+        let spinner = document.getElementById('loadingSpinner');
+        
+        if (show) {
+            if (!spinner) {
+                spinner = document.createElement('div');
+                spinner.id = 'loadingSpinner';
+                spinner.innerHTML = `
+                    <div class="loading-overlay">
+                        <div class="spinner"></div>
+                        <div class="loading-message">${message}</div>
+                    </div>
+                `;
+                document.body.appendChild(spinner);
+            }
+            spinner.style.display = 'flex';
+        } else if (spinner) {
+            spinner.style.display = 'none';
+        }
+    }
+
+    function handleAuthError(error) {
+        let message = 'Erreur d\'authentification';
+        
+        switch (error.code) {
+            case 'auth/invalid-email': 
+                message = 'Format d\'email invalide'; 
+                break;
+            case 'auth/user-disabled': 
+                message = 'Compte désactivé'; 
+                break;
+            case 'auth/user-not-found': 
+                message = 'Utilisateur non trouvé'; 
+                break;
+            case 'auth/wrong-password': 
+                message = 'Mot de passe incorrect'; 
+                break;
+            case 'auth/email-already-in-use': 
+                message = 'Email déjà utilisé'; 
+                break;
+            case 'auth/weak-password': 
+                message = 'Mot de passe trop faible (min 6 caractères)'; 
+                break;
+            case 'auth/too-many-requests': 
+                message = 'Trop de tentatives. Réessayez plus tard'; 
+                break;
+            case 'auth/network-request-failed':
+                message = 'Erreur de connexion. Vérifiez votre internet';
+                break;
+            default: 
+                message = error.message || 'Erreur inconnue';
+        }
+        
+        showAlert(`❌ ${message}`, 'danger');
+    }
+
+    // ==================== EXPORT PDF ====================
+    function exporterPDF() {
+        if (ventes.length === 0) {
+            showAlert("Aucune vente à exporter aujourd'hui", "warning");
+            return;
+        }
+
+        try {
+            const doc = new jsPDF();
+            
+            // En-tête
+            doc.setFontSize(20);
+            doc.setTextColor(52, 152, 219);
+            doc.text("TheoVêt - Rapport Journalier", 105, 20, { align: "center" });
+            
+            doc.setFontSize(12);
+            doc.setTextColor(100, 100, 100);
+            doc.text(`Date: ${today} | Généré par: ${userData.name}`, 105, 30, { align: "center" });
+            
+            // Données
+            const tableData = ventes.map(vente => [
+                vente.nom,
+                formatCurrency(vente.prixUnitaire),
+                vente.quantite.toString(),
+                formatCurrency(vente.total),
+                formatCurrency(vente.montantVerse),
+                formatCurrency(vente.resteAPayer),
+                vente.heure,
+                vente.vendeur,
+                vente.resteAPayer > 0 ? "Partiel" : "Complet"
+            ]);
+            
+            // Tableau
+            doc.autoTable({
+                startY: 40,
+                head: [['Article', 'Prix', 'Quantité', 'Total', 'Versé', 'Reste', 'Heure', 'Vendeur', 'Statut']],
+                body: tableData,
+                theme: 'grid',
+                headStyles: { 
+                    fillColor: [52, 152, 219], 
+                    textColor: 255, 
+                    fontStyle: 'bold',
+                    fontSize: 9
+                },
+                styles: { 
+                    fontSize: 8,
+                    cellPadding: 3
+                },
+                alternateRowStyles: {
+                    fillColor: [245, 245, 245]
+                }
+            });
+            
+            // Totaux
+            const totalGeneral = ventes.reduce((t, v) => t + v.total, 0);
+            const totalPerçu = ventes.reduce((t, v) => t + v.montantVerse, 0);
+            const totalAttente = ventes.reduce((t, v) => t + v.resteAPayer, 0);
+            
+            const finalY = doc.lastAutoTable.finalY + 15;
+            
+            doc.setFontSize(10);
+            doc.setTextColor(0, 0, 0);
+            doc.setFont(undefined, 'bold');
+            
+            doc.text("Total journalier:", 20, finalY);
+            doc.text(formatCurrency(totalGeneral), 60, finalY);
+            
+            doc.text("Total perçu:", 20, finalY + 8);
+            doc.text(formatCurrency(totalPerçu), 60, finalY + 8);
+            
+            doc.text("Total en attente:", 20, finalY + 16);
+            doc.text(formatCurrency(totalAttente), 60, finalY + 16);
+            
+            // Pied de page
+            doc.setFontSize(8);
+            doc.setTextColor(150, 150, 150);
+            doc.text(`Généré le ${new Date().toLocaleString('fr-FR')}`, 105, 280, { align: "center" });
+            
+            doc.save(`theovet_rapport_${today.replace(/\//g, '-')}.pdf`);
+            showAlert("✅ Rapport PDF exporté avec succès", 'success');
+        } catch (error) {
+            console.error('Erreur export PDF:', error);
+            showAlert('❌ Erreur lors de l\'export PDF', 'danger');
+        }
+    }
+
+    function exporterArchivesPDF() {
+        if (archives.length === 0) {
+            showAlert("Aucune donnée d'archive à exporter", "warning");
+            return;
+        }
+
+        try {
+            const doc = new jsPDF();
+            
+            doc.setFontSize(20);
+            doc.setTextColor(52, 152, 219);
+            doc.text("TheoVêt - Archives", 105, 20, { align: "center" });
+            
+            doc.setFontSize(12);
+            doc.setTextColor(100, 100, 100);
+            doc.text(`Période: 30 derniers jours | Généré par: ${userData.name}`, 105, 30, { align: "center" });
+            
+            const tableData = archives.map(archive => [
+                archive.date,
+                archive.article,
+                archive.quantite.toString(),
+                formatCurrency(archive.prixUnitaire || 0),
+                formatCurrency(archive.total || 0),
+                archive.vendeur,
+                archive.type === 'réservation_finalisee' ? 'Réservation' : (archive.type || 'Vente')
+            ]);
+            
+            doc.autoTable({
+                startY: 40,
+                head: [['Date', 'Article', 'Quantité', 'Prix', 'Total', 'Vendeur', 'Type']],
+                body: tableData,
+                theme: 'grid',
+                headStyles: { 
+                    fillColor: [52, 152, 219], 
+                    textColor: 255, 
+                    fontStyle: 'bold',
+                    fontSize: 9
+                },
+                styles: { 
+                    fontSize: 8,
+                    cellPadding: 3
+                }
+            });
+            
+            doc.save(`theovet_archives_${today.replace(/\//g, '-')}.pdf`);
+            showAlert("✅ Archives exportées en PDF avec succès", 'success');
+        } catch (error) {
+            console.error('Erreur export archives PDF:', error);
+            showAlert('❌ Erreur lors de l\'export des archives', 'danger');
+        }
+    }
+
+    function genererRapportComplet() {
+        if (ventes.length === 0 && depenses.length === 0) {
+            showAlert("Aucune donnée à inclure dans le rapport complet", "warning");
+            return;
+        }
+
+        try {
+            const doc = new jsPDF();
+            
+            // Page 1 - Ventes
+            doc.setFontSize(20);
+            doc.setTextColor(52, 152, 219);
+            doc.text("TheoVêt - Rapport Complet", 105, 20, { align: "center" });
+            
+            doc.setFontSize(16);
+            doc.text("Ventes du Jour", 20, 40);
+            
+            if (ventes.length > 0) {
+                const tableDataVentes = ventes.map(vente => [
+                    vente.nom,
+                    formatCurrency(vente.prixUnitaire),
+                    vente.quantite.toString(),
+                    formatCurrency(vente.total),
+                    formatCurrency(vente.montantVerse),
+                    formatCurrency(vente.resteAPayer),
+                    vente.vendeur
+                ]);
+                
+                doc.autoTable({
+                    startY: 50,
+                    head: [['Article', 'Prix', 'Quantité', 'Total', 'Versé', 'Reste', 'Vendeur']],
+                    body: tableDataVentes,
+                    theme: 'grid'
+                });
+            } else {
+                doc.text("Aucune vente aujourd'hui", 20, 50);
+            }
+            
+            // Page 2 - Dépenses
+            doc.addPage();
+            doc.setFontSize(16);
+            doc.text("Dépenses du Mois", 20, 20);
+            
+            if (depenses.length > 0) {
+                const tableDataDepenses = depenses.map(depense => [
+                    depense.description,
+                    formatCurrency(depense.montant),
+                    depense.date
+                ]);
+                
+                doc.autoTable({
+                    startY: 30,
+                    head: [['Description', 'Montant', 'Date']],
+                    body: tableDataDepenses,
+                    theme: 'grid'
+                });
+            } else {
+                doc.text("Aucune dépense ce mois-ci", 20, 30);
+            }
+            
+            doc.save(`theovet_rapport_complet_${today.replace(/\//g, '-')}.pdf`);
+            showAlert("✅ Rapport complet exporté avec succès", 'success');
+        } catch (error) {
+            console.error('Erreur rapport complet:', error);
+            showAlert('❌ Erreur lors de la génération du rapport complet', 'danger');
+        }
+    }
+
+    // ==================== SÉCURITÉ ====================
+    function reinitialiserApplication() {
+        if (!checkPermission('reset_app', 'réinitialiser l\'application')) return;
+        
+        document.getElementById('resetModal').style.display = 'flex';
+    }
+
+    function verifierMatriculeReinitialisation() {
+        const matricule = document.getElementById("resetMatricule").value;
+        const expected = MATRICULES[userRole];
+        
+        if (matricule === expected) {
+            confirmerReinitialisation();
+        } else {
+            showAlert("❌ Matricule incorrect", "danger");
+            document.getElementById("resetMatricule").value = "";
+        }
+    }
+
+    async function confirmerReinitialisation() {
+        try {
+            showLoading(true, 'Réinitialisation en cours...');
+            
+            // Sauvegarde avant suppression
+            const backupData = {
+                articles: articles,
+                ventes: ventes,
+                depenses: depenses,
+                reservations: reservations,
+                archivedAt: firebase.firestore.FieldValue.serverTimestamp(),
+                archivedBy: currentUser.uid,
+                archivedByName: userData.name,
+                reason: 'reinitialisation_manuelle'
+            };
+
+            await db.collection('backups').add(backupData);
+
+            // Suppression en lot
+            const batch = db.batch();
+            
+            // Supprimer tous les articles
+            articles.forEach(article => {
+                const ref = db.collection('articles').doc(article.id);
+                batch.delete(ref);
+            });
+            
+            // Supprimer toutes les ventes
+            ventes.forEach(vente => {
+                const ref = db.collection('ventes').doc(vente.id);
+                batch.delete(ref);
+            });
+            
+            // Supprimer toutes les réservations
+            reservations.forEach(reservation => {
+                const ref = db.collection('reservations').doc(reservation.id);
+                batch.delete(ref);
+            });
+            
+            // Supprimer toutes les dépenses
+            depenses.forEach(depense => {
+                const ref = db.collection('depenses').doc(depense.id);
+                batch.delete(ref);
+            });
+            
+            await batch.commit();
+            await logOperation('reinitialisation', 'Application réinitialisée', backupData);
+            
+            showAlert("✅ Application réinitialisée avec succès", 'success');
+            await loadAllData();
+
+        } catch (error) {
+            console.error('Erreur réinitialisation:', error);
+            showAlert('❌ Erreur lors de la réinitialisation', 'danger');
+        } finally {
+            showLoading(false);
+            document.getElementById('resetModal').style.display = 'none';
+            document.getElementById("resetMatricule").value = "";
+        }
+    }
+
+    function annulerReinitialisation() {
+        document.getElementById('resetModal').style.display = 'none';
+        document.getElementById("resetMatricule").value = "";
+    }
+
+    // ==================== FONCTIONS GLOBALES ====================
+    // Exposer les fonctions globales
+    window.login = login;
+    window.register = register;
+    window.logout = logout;
+    window.showLogin = showLogin;
+    window.showRegisterAccess = showRegisterAccess;
+    window.verifyRegisterAccess = verifyRegisterAccess;
+    window.cancelRegisterAccess = cancelRegisterAccess;
+    window.showForgotPassword = showForgotPassword;
+    window.showTab = showTab;
+    window.ajouterArticle = ajouterArticle;
+    window.vendreArticle = vendreArticle;
+    window.creerReservation = creerReservation;
+    window.enregistrerDepense = enregistrerDepense;
+    window.filtrerStock = filtrerStock;
+    window.filtrerReservations = filtrerReservations;
+    window.filtrerArchives = filtrerArchives;
+    window.filtrerParDate = filtrerParDate;
+    window.finaliserReservationModal = finaliserReservationModal;
+    window.finaliserReservation = finaliserReservation;
+    window.annulerReservation = annulerReservation;
+    window.annulerFinalisation = annulerFinalisation;
+    window.supprimerArticle = supprimerArticle;
+    window.reinitialiserApplication = reinitialiserApplication;
+    window.verifierMatriculeReinitialisation = verifierMatriculeReinitialisation;
+    window.annulerReinitialisation = annulerReinitialisation;
+    window.exporterPDF = exporterPDF;
+    window.exporterArchivesPDF = exporterArchivesPDF;
+    window.genererRapportComplet = genererRapportComplet;
+    window.manageUsers = manageUsers;
+    window.viewAuditLogs = viewAuditLogs;
+    window.removeImage = removeImage;
+    window.updateMontantVerse = updateMontantVerse;
+
+    console.log('✅ TheoVêt JavaScript chargé avec succès');
+  </script>
+
+  <!-- Script de gestion des mises à jour PWA -->
+  <script>
+    // Gestionnaire des mises à jour PWA
+    class UpdateManager {
+      constructor() {
+        this.currentVersion = '2.0.0';
+        this.newVersion = null;
+        this.updateAvailable = false;
+        this.registration = null;
+        this.isUpdating = false;
+        
+        this.init();
+      }
+
+      async init() {
+        // Vérifier si le Service Worker est supporté
+        if ('serviceWorker' in navigator) {
+          await this.registerServiceWorker();
+          this.setupUpdateListeners();
+          this.checkForUpdatesPeriodically();
+        }
+      }
+
+      async registerServiceWorker() {
+        try {
+          this.registration = await navigator.serviceWorker.register('sw.js');
+          console.log('Service Worker enregistré:', this.registration);
+
+          // Écouter les mises à jour
+          this.registration.addEventListener('updatefound', () => {
+            this.handleUpdateFound();
+          });
+
+          // Vérifier l'état actuel
+          await this.checkCurrentState();
+          
+        } catch (error) {
+          console.error('Échec enregistrement Service Worker:', error);
+        }
+      }
+
+      setupUpdateListeners() {
+        // Écouter les messages du Service Worker
+        navigator.serviceWorker.addEventListener('message', (event) => {
+          const { type, version } = event.data;
+          
+          switch (type) {
+            case 'NEW_VERSION_ACTIVATED':
+              this.handleNewVersionActivated(version);
+              break;
+              
+            case 'UPDATES_AVAILABLE':
+              this.showUpdateNotification();
+              break;
+              
+            case 'VERSION_INSTALLED':
+              console.log('Version installée:', version);
+              break;
+          }
+        });
+
+        // Écouter le contrôleur change
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          this.handleControllerChange();
+        });
+      }
+
+      async checkCurrentState() {
+        if (this.registration && this.registration.waiting) {
+          this.newVersion = this.registration.waiting;
+          this.updateAvailable = true;
+          this.showUpdateNotification();
+        }
+      }
+
+      handleUpdateFound() {
+        const newWorker = this.registration.installing;
+        console.log('Nouvelle version du Service Worker détectée...');
+
+        newWorker.addEventListener('statechange', () => {
+          console.log('État du nouveau Service Worker:', newWorker.state);
+          
+          if (newWorker.state === 'installed') {
+            if (navigator.serviceWorker.controller) {
+              // Nouveau contenu disponible
+              this.newVersion = newWorker;
+              this.updateAvailable = true;
+              this.showUpdateNotification();
+            } else {
+              // Première installation
+              console.log('Première installation de l\'application');
+            }
+          }
+        });
+      }
+
+      handleNewVersionActivated(version) {
+        console.log('Nouvelle version activée:', version);
+        this.showUpdateSuccessNotification(version);
+        this.currentVersion = version;
+        this.updateAvailable = false;
+        this.newVersion = null;
+      }
+
+      handleControllerChange() {
+        console.log('Nouveau Service Worker prend le contrôle');
+        // Recharger pour utiliser la nouvelle version
+        setTimeout(() => {
+          window.location.reload();
+        }, 1000);
+      }
+
+      showUpdateNotification() {
+        if (this.isUpdating) return;
+        
+        const notification = this.createUpdateNotification();
+        document.body.appendChild(notification);
+        
+        // Auto-masquage après 30 secondes
+        setTimeout(() => {
+          if (notification.parentNode) {
+            notification.remove();
+          }
+        }, 30000);
+      }
+
+      createUpdateNotification() {
+        const notification = document.createElement('div');
+        notification.innerHTML = `
+          <div id="updateNotification" style="
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(243, 156, 18, 0.3);
+            z-index: 10000;
+            max-width: 350px;
+            border-left: 4px solid #d35400;
+            animation: slideInRight 0.5s ease-out;
+          ">
+            <div style="display: flex; align-items: flex-start; gap: 12px;">
+              <div style="font-size: 1.5rem;">
+                <i class="fas fa-sync-alt"></i>
+              </div>
+              <div style="flex: 1;">
+                <h4 style="margin: 0 0 8px 0; font-size: 1.1rem;">
+                  Mise à jour disponible !
+                </h4>
+                <p style="margin: 0 0 15px 0; font-size: 0.9rem; opacity: 0.9;">
+                  Une nouvelle version de l'application est disponible. Installez-la pour bénéficier des dernières améliorations.
+                </p>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                  <button onclick="updateManager.installUpdate()" style="
+                    background: white;
+                    color: #e67e22;
+                    border: none;
+                    padding: 8px 16px;
+                    border-radius: 6px;
+                    cursor: pointer;
+                    font-weight: bold;
+                    font-size: 0.9rem;
+                    transition: all 0.3s ease;
+                    flex: 1;
+                  " onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.2)'"
+                  onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none'">
+                    <i class="fas fa-download"></i> Installer
+                  </button>
+                  <button onclick="updateManager.hideNotification()" style="
+                    background: transparent;
+                    color: white;
+                    border: 1px solid rgba(255,255,255,0.3);
+                    padding: 8px 16px;
+                    border-radius: 6px;
+                    cursor: pointer;
+                    font-size: 0.9rem;
+                    transition: all 0.3s ease;
+                  " onmouseover="this.style.background='rgba(255,255,255,0.1)'">
+                    Plus tard
+                  </button>
+                </div>
+              </div>
+              <button onclick="updateManager.hideNotification()" style="
+                background: none;
+                border: none;
+                color: white;
+                cursor: pointer;
+                padding: 4px;
+                font-size: 1rem;
+              ">
+                <i class="fas fa-times"></i>
+              </button>
+            </div>
+          </div>
+        `;
+        
+        return notification;
+      }
+
+      showUpdateSuccessNotification(version) {
+        const notification = document.createElement('div');
+        notification.innerHTML = `
+          <div style="
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #27ae60, #219653);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(39, 174, 96, 0.3);
+            z-index: 10000;
+            max-width: 300px;
+            border-left: 4px solid #1e8449;
+            animation: slideInRight 0.5s ease-out;
+          ">
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <div style="font-size: 1.5rem;">
+                <i class="fas fa-check-circle"></i>
+              </div>
+              <div>
+                <h4 style="margin: 0 0 5px 0; font-size: 1.1rem;">
+                  Mise à jour réussie !
+                </h4>
+                <p style="margin: 0; font-size: 0.9rem; opacity: 0.9;">
+                  Version ${version} installée
+                </p>
+              </div>
+            </div>
+          </div>
+        `;
+        
+        document.body.appendChild(notification);
+        
+        setTimeout(() => {
+          if (notification.parentNode) {
+            notification.remove();
+          }
+        }, 5000);
+      }
+
+      showUpdateProgress() {
+        const progress = document.createElement('div');
+        progress.innerHTML = `
+          <div id="updateProgress" style="
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10001;
+            color: white;
+          ">
+            <div style="text-align: center; padding: 30px; background: #2c3e50; border-radius: 12px; max-width: 400px;">
+              <div class="spinner" style="
+                border: 4px solid #f3f3f3;
+                border-top: 4px solid #3498db;
+                border-radius: 50%;
+                width: 50px;
+                height: 50px;
+                animation: spin 1s linear infinite;
+                margin: 0 auto 20px;
+              "></div>
+              <h3 style="margin: 0 0 10px 0;">Installation de la mise à jour...</h3>
+              <p style="margin: 0; opacity: 0.8;">
+                L'application va redémarrer automatiquement
+              </p>
+            </div>
+          </div>
+        `;
+        
+        document.body.appendChild(progress);
+      }
+
+      async installUpdate() {
+        if (!this.updateAvailable || !this.newVersion || this.isUpdating) {
+          return;
+        }
+
+        this.isUpdating = true;
+        
+        // Masquer la notification
+        this.hideNotification();
+        
+        // Afficher la progression
+        this.showUpdateProgress();
+
+        try {
+          // Envoyer le message au Service Worker pour sauter l'attente
+          this.newVersion.postMessage({ type: 'SKIP_WAITING' });
+          
+          // Le rechargement sera déclenché par l'événement controllerchange
+          
+        } catch (error) {
+          console.error('Erreur lors de l\'installation de la mise à jour:', error);
+          this.isUpdating = false;
+          this.hideProgress();
+          showAlert('❌ Erreur lors de l\'installation de la mise à jour', 'danger');
+        }
+      }
+
+      hideNotification() {
+        const notification = document.getElementById('updateNotification');
+        if (notification) {
+          notification.remove();
+        }
+      }
+
+      hideProgress() {
+        const progress = document.getElementById('updateProgress');
+        if (progress) {
+          progress.remove();
+        }
+      }
+
+      async checkForUpdates() {
+        if (!this.registration) return false;
+
+        try {
+          // Forcer la mise à jour du Service Worker
+          await this.registration.update();
+          return this.updateAvailable;
+        } catch (error) {
+          console.error('Erreur vérification mises à jour:', error);
+          return false;
+        }
+      }
+
+      checkForUpdatesPeriodically() {
+        // Vérifier les mises à jour toutes les heures
+        setInterval(() => {
+          this.checkForUpdates();
+        }, 60 * 60 * 1000);
+
+        // Vérifier aussi quand l'application reprend le focus
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden) {
+            this.checkForUpdates();
+          }
+        });
+      }
+
+      // Méthode pour forcer une vérification manuelle
+      async forceUpdateCheck() {
+        const checking = document.createElement('div');
+        checking.innerHTML = `
+          <div style="
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #3498db;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            z-index: 10000;
+          ">
+            <i class="fas fa-sync fa-spin"></i> Vérification des mises à jour...
+          </div>
+        `;
+        document.body.appendChild(checking);
+
+        const hasUpdate = await this.checkForUpdates();
+
+        setTimeout(() => {
+          checking.remove();
+          
+          if (!hasUpdate) {
+            showAlert('✅ Vous avez déjà la dernière version', 'success');
+          }
+        }, 2000);
+      }
+    }
+
+    // Initialiser le gestionnaire de mises à jour
+    let updateManager;
+
+    // Au chargement de la page
+    document.addEventListener('DOMContentLoaded', function() {
+      updateManager = new UpdateManager();
+    });
+
+    // CSS pour les animations
+    const style = document.createElement('style');
+    style.textContent = `
+      @keyframes slideInRight {
+        from {
+          transform: translateX(100%);
+          opacity: 0;
+        }
+        to {
+          transform: translateX(0);
+          opacity: 1;
+        }
+      }
+      
+      @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+      }
+      
+      .fa-spin {
+        animation: spin 1s linear infinite;
+      }
+    `;
+    document.head.appendChild(style);
+
+    // Exposer globalement pour le débogage
+    window.updateManager = updateManager;
+  </script>
+</body>
+</html>
